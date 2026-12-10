@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface UseAutoSectionScrollOptions {
-  /** Modal abierto: el stepper cede el control al scroll interno del modal. */
+  /** Desactiva la interceptación (p. ej. GodotViewer o ConsentModal abiertos). */
   disabled?: boolean;
   /** Altura del header fijo que se descuenta del offsetTop de cada sección. */
   headerOffset?: number;
 }
 
-const DURATION = 650;
-const COOLDOWN = 750;
+const COOLDOWN_MS = 750;
+const WHEEL_THRESHOLD = 22;
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-/** Avanza entre secciones con rueda/flechas en escritorio; en móvil deja el scroll libre. */
+/**
+ * Controla la transición automática entre las secciones en escritorio (>= 768px)
+ * sin CSS scroll-snap; en móvil (< 768px) deja el scroll táctil libre.
+ */
 export function useAutoSectionScroll(
   sectionIds: readonly string[],
   { disabled = false, headerOffset = 64 }: UseAutoSectionScrollOptions = {},
@@ -22,9 +21,7 @@ export function useAutoSectionScroll(
   const [activeSection, setActiveSection] = useState(0);
   const activeIndexRef = useRef(0);
   const isAnimatingRef = useRef(false);
-  const frameRef = useRef(0);
   const cooldownRef = useRef(0);
-  const behaviorBackupRef = useRef<string | null>(null);
   const disabledRef = useRef(disabled);
   const idsRef = useRef(sectionIds);
   const offsetRef = useRef(headerOffset);
@@ -41,95 +38,109 @@ export function useAutoSectionScroll(
     offsetRef.current = headerOffset;
   }, [headerOffset]);
 
-  const isEditable = (target: EventTarget | null) => {
-    const el = target as HTMLElement | null;
-    if (!el?.tagName) return false;
-    const tag = el.tagName.toLowerCase();
-    return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
-  };
+  const shouldIgnoreTarget = (target: EventTarget | null): boolean => {
+    const el = target as Element | null;
+    if (!el) return false;
 
-  // El carrusel de aliados es el único [role="region"] de la landing.
-  const isCarousel = (target: EventTarget | null) =>
-    Boolean((target as Element | null)?.closest?.('[role="region"]'));
+    const htmlEl = el as HTMLElement;
+    if (htmlEl.tagName) {
+      const tag = htmlEl.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || htmlEl.isContentEditable) {
+        return true;
+      }
+    }
+
+    // Ignorar eventos dentro del chat de IA (RiwiAiAssistant) o el carrusel de aliados
+    if (el.closest?.('[data-riwi-assistant]') || el.closest?.('[role="region"]')) {
+      return true;
+    }
+
+    return false;
+  };
 
   const scrollToIndex = useCallback((index: number) => {
     const id = idsRef.current[index];
     if (!id) return;
-    const element = document.getElementById(id);
-    if (!element) return;
+    const targetElement = document.getElementById(id);
+    if (!targetElement) return;
 
-    if (frameRef.current) cancelAnimationFrame(frameRef.current);
     if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
 
-    const root = document.documentElement;
-    if (behaviorBackupRef.current === null) behaviorBackupRef.current = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-
-    const restoreBehavior = () => {
-      if (behaviorBackupRef.current === null) return;
-      root.style.scrollBehavior = behaviorBackupRef.current;
-      behaviorBackupRef.current = null;
-    };
-
-    const start = window.scrollY;
-    const target = Math.max(0, element.offsetTop - offsetRef.current);
-    if (Math.abs(target - start) < 2) {
-      restoreBehavior();
-      return;
-    }
+    const targetTop = Math.max(0, targetElement.offsetTop - offsetRef.current);
 
     isAnimatingRef.current = true;
-    const startedAt = performance.now();
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
 
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / DURATION);
-      window.scrollTo(0, start + (target - start) * easeInOutCubic(progress));
-      if (progress < 1) {
-        frameRef.current = requestAnimationFrame(tick);
-      } else {
-        frameRef.current = 0;
-        restoreBehavior();
-      }
-    };
-    frameRef.current = requestAnimationFrame(tick);
+    activeIndexRef.current = index;
+    setActiveSection(index);
 
     cooldownRef.current = window.setTimeout(() => {
       isAnimatingRef.current = false;
       cooldownRef.current = 0;
-    }, COOLDOWN);
-
-    activeIndexRef.current = index;
-    setActiveSection(index);
+    }, COOLDOWN_MS);
   }, []);
 
   const scrollToSection = useCallback(
-    (id: string) => scrollToIndex(idsRef.current.indexOf(id)),
+    (id: string) => {
+      const idx = idsRef.current.indexOf(id);
+      if (idx !== -1) {
+        scrollToIndex(idx);
+        return;
+      }
+      const el = document.getElementById(id);
+      if (el) {
+        window.scrollTo({
+          top: Math.max(0, el.offsetTop - offsetRef.current),
+          behavior: 'smooth',
+        });
+      }
+    },
     [scrollToIndex],
   );
 
   useEffect(() => {
     const syncActive = () => {
       if (isAnimatingRef.current) return;
-      const probe = window.scrollY + 96;
+      const probe = window.scrollY + offsetRef.current + 64;
       let next = 0;
       idsRef.current.forEach((id, i) => {
         const el = document.getElementById(id);
-        if (el && el.offsetTop - offsetRef.current <= probe) next = i;
+        if (el && el.offsetTop <= probe) next = i;
       });
       activeIndexRef.current = next;
       setActiveSection(next);
     };
 
-    const onWheel = (e: WheelEvent) => {
-      if (window.innerWidth < 768 || disabledRef.current) return;
-      if (isEditable(e.target) || isCarousel(e.target)) return;
-      if (Math.abs(e.deltaY) <= 25) return;
+    const stepDirection = (forward: boolean): number | null => {
+      const ids = idsRef.current;
+      const lastIndex = ids.length - 1;
+      if (lastIndex < 0) return null;
 
       const current = activeIndexRef.current;
-      const next = e.deltaY > 0
-        ? Math.min(current + 1, idsRef.current.length - 1)
-        : Math.max(current - 1, 0);
-      if (next === current) return;
+
+      // Si el usuario está desplazado más abajo de la última sección (p. ej. en el footer)
+      // y sube, regresamos suavemente a la última sección (#aliados) en lugar de saltarla.
+      if (!forward && current === lastIndex) {
+        const lastEl = document.getElementById(ids[lastIndex]);
+        if (lastEl) {
+          const lastTop = Math.max(0, lastEl.offsetTop - offsetRef.current);
+          if (window.scrollY > lastTop + 96) {
+            return lastIndex;
+          }
+        }
+      }
+
+      const next = forward ? Math.min(current + 1, lastIndex) : Math.max(current - 1, 0);
+      return next === current ? null : next;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (window.innerWidth < 768 || disabledRef.current) return;
+      if (shouldIgnoreTarget(e.target)) return;
+      if (Math.abs(e.deltaY) <= WHEEL_THRESHOLD) return;
+
+      const next = stepDirection(e.deltaY > 0);
+      if (next === null) return;
 
       e.preventDefault();
       if (isAnimatingRef.current) return;
@@ -139,14 +150,11 @@ export function useAutoSectionScroll(
     const onKeyDown = (e: KeyboardEvent) => {
       if (window.innerWidth < 768 || disabledRef.current) return;
       if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return;
-      if (isEditable(e.target) || isCarousel(e.target)) return;
+      if (shouldIgnoreTarget(e.target)) return;
 
-      const current = activeIndexRef.current;
       const forward = e.key === 'ArrowDown' || e.key === 'PageDown';
-      const next = forward
-        ? Math.min(current + 1, idsRef.current.length - 1)
-        : Math.max(current - 1, 0);
-      if (next === current) return;
+      const next = stepDirection(forward);
+      if (next === null) return;
 
       e.preventDefault();
       if (isAnimatingRef.current) return;
@@ -162,12 +170,7 @@ export function useAutoSectionScroll(
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', syncActive);
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
       if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
-      if (behaviorBackupRef.current !== null) {
-        document.documentElement.style.scrollBehavior = behaviorBackupRef.current;
-        behaviorBackupRef.current = null;
-      }
     };
   }, [scrollToIndex]);
 

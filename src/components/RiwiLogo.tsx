@@ -26,6 +26,8 @@ export default function RiwiLogo({
   size,
 }: RiwiLogoProps) {
   const src = withWordmark ? WORDMARK[variant] : SYMBOL[variant];
+  const hasCustomHeight = /\bh-/.test(className);
+  const defaultHeightClass = size === undefined && !hasCustomHeight ? 'h-8' : '';
 
   return (
     <img
@@ -33,7 +35,7 @@ export default function RiwiLogo({
       alt="Logo RIWI"
       width={withWordmark ? 1920 : 512}
       height={withWordmark ? 541 : 512}
-      className={`inline-block h-8 w-auto max-w-full object-contain ${className}`}
+      className={`inline-block shrink-0 ${defaultHeightClass} w-auto max-w-full object-contain ${className}`.trim()}
       style={
         size === undefined
           ? undefined
