@@ -7,3 +7,39 @@ dist/
 .DS_Store
 .vite/
 coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.sqlite3
+
+# Godot 4
+.godot/
+/android/
+export_presets.cfg
+*.translation
+
+# Editor and local tooling
+.vscode/*
+addons/*
+
+# OS metadata
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.tmp
+
+# Agents and build artifacts
+.agents/*
+build/*
