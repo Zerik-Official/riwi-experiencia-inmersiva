@@ -1,68 +1,123 @@
-# Experiencia Inmersiva 3D — Sede RIWI Barranquilla
+<h1 align="center">
+  RIWI Barranquilla Campus — Immersive 3D Experience
+</h1>
 
-Landing inmersiva (React 18 + Vite + TypeScript + Tailwind CSS v4) con el recorrido 3D en
-primera persona servido desde Godot 4 en un `<iframe>` aislado, carrusel de aliados con logos
-reales y panel de analítica en `/admin` (Recharts). 100% client-side.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
+  <img src="https://img.shields.io/badge/Bun-111111?style=for-the-badge&logo=bun&logoColor=white">
+  <img src="https://img.shields.io/badge/Godot-478CBF?style=for-the-badge&logo=godotengine&logoColor=white">
+  <img src="https://img.shields.io/badge/FastAPI-009485?style=for-the-badge&logo=fastapi&logoColor=white">
+  <img src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white">
+</p>
 
-## Instalación y arranque
+<p align="center">
+  <img src=".github/preview.en.png" alt="RIWI Barranquilla Campus immersive 3D experience preview" />
+</p>
+
+<p align="center">
+  <a href="./README.es.md">Español</a> | <strong>English</strong>
+</p>
+
+An immersive landing page for the RIWI Barranquilla campus: a first-person 3D tour served
+through an isolated `<iframe>`, a partner carousel with real logos, and an analytics dashboard
+at `/admin`. The web app is fully client-side and works with mocked metrics until the REST
+backend is connected.
+
+## Tech stack
+
+| Component | Stack | Responsibility |
+| --- | --- | --- |
+| `apps/web` | React 18, TypeScript, Vite 6, Tailwind CSS v4, React Router 6, Recharts, lucide-react, Bun | Public landing, admin dashboard, UTM capture and Godot iframe |
+| `apps/godot` | Godot 4, GDScript, Web (HTML5) export | First-person 3D campus tour, readable from the web app via `JavaScriptBridge` / `postMessage` |
+| `apps/backend` | FastAPI, Python, SQLAlchemy | Analytics REST API: event ingestion and aggregated metrics |
+| Delivery | Vite static build, Godot Web export | Client-side deployment; the web app consumes the REST API when `VITE_API_URL` is set |
+
+The Godot project is written in GDScript so it can be exported to Web and embedded in the
+React app. The backend uses SQLAlchemy as its ORM foundation; the web app falls back to local
+mock data when the API is not configured.
+
+## Repository structure
+
+```
+riwi-experiencia-inmersiva/
+├── apps/
+│   ├── web/                   # React + TypeScript + Vite
+│   │   ├── public/godot/      # Godot Web export destination (currently a simulator)
+│   │   ├── public/assets/     # Figma assets and RIWI logos
+│   │   ├── public/colaboradores/  # Partner logos
+│   │   └── src/               # components, pages, data, services, hooks, types
+│   ├── godot/                 # Godot 4 project (GDScript) — Web export
+│   └── backend/               # FastAPI + SQLAlchemy service
+├── .github/                   # README preview images
+├── .gitignore
+├── README.md                  # English documentation
+└── README.es.md               # Spanish documentation
+```
+
+`apps/godot/` and `apps/backend/` currently hold only `.gitkeep` files to reserve the
+structure; their sources will land in those folders as each app is built.
+
+## Requirements
+
+- Bun 1.1+ (package manager and runtime for the web app)
+- Godot 4.x with the Web export templates (to build the 3D tour)
+- Python 3.12+ (to run the FastAPI backend)
+
+## Getting started
+
+From the web app folder:
 
 ```bash
-npm install
-npm run dev      # desarrollo → http://localhost:5173
-npm run build    # verificación de tipos + build de producción (dist/)
-npm run preview  # sirve el build en http://localhost:4173
+cd apps/web
+bun install
+bun run dev      # development → http://localhost:5173
+bun run build    # type check + production build (dist/)
+bun run preview  # serves the build at http://localhost:4173
 ```
 
-## Rutas
+Copy `apps/web/.env.example` to `apps/web/.env` and set `VITE_API_URL` to connect the REST
+backend. Without that variable, metrics are mocked locally and events are kept in
+`sessionStorage`.
 
-- `/` — Experiencia pública (captura UTMs `utm_source`, `utm_medium`, `utm_campaign` de la URL).
-- `/admin` — Panel de métricas: KPIs, embudo por sala, tráfico por red social/QR y tabla
-  geográfica, con filtro de fechas (7 / 30 días / histórico) y **Exportar CSV** (UTF-8 BOM, `;`).
+## Routes
 
-## Estructura
+- `/` — Public experience; captures `utm_source`, `utm_medium` and `utm_campaign` from the URL.
+- `/admin` — Metrics dashboard: KPIs, per-room funnel, social/QR traffic, geographic table,
+  date filter (7 / 30 days / all) and **Export CSV** (UTF-8 BOM, `;` separator).
 
-```
-src/
-├── components/   RiwiLogo, Navbar, ConsentModal, GodotViewer, SpacePreviewGrid, AlliesCarousel
-├── pages/        HomePage (/), AdminDashboard (/admin, lazy)
-├── data/         riwiContent (salas, pilares, textos ES/EN), mockMetrics
-├── services/     api.ts (UTMs, eventos, métricas; backend opcional vía VITE_API_URL)
-├── types/        analytics.ts
-└── index.css     tokens del diseño (Roboto, #6b5cff, #171e4a, #e1deff, #f8f9fa)
-public/
-├── godot/        escena 3D (simulador temporal incluido)
-├── colaboradores/ logos de aliados del carrusel (versiones -fit recortadas + originales)
-└── assets/figma/ zorro astronauta (riwi-fox-astronaut.png)
-```
+## Godot Web export
 
-## Reemplazar `public/godot/` con la exportación final de Godot
-
-El equipo 3D debe entregar la exportación **Web (HTML5)** de Godot 4. Al recibirla:
-
-1. Borra el contenido de `public/godot/` (hoy contiene una simulación sin dependencias).
-2. Copia allí el `index.html` exportado por Godot y **todos** sus assets
-   (`*.js`, `*.wasm`, `*.pck`, imágenes, etc.) conservando la ruta `/godot/index.html`.
-3. No se requiere ningún cambio en React: `GodotViewer.tsx` ya carga
-   `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` en un iframe con
+1. Export the Godot 4 project from `apps/godot/` to Web (HTML5).
+2. Replace the contents of `apps/web/public/godot/` with the exported `index.html` and all of
+   its assets (`*.js`, `*.wasm`, `*.pck`, images), keeping `/godot/index.html` reachable.
+3. No React changes are needed: `GodotViewer.tsx` already loads
+   `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` in an iframe with
    `allow="autoplay; fullscreen; gamepad"`.
-4. En Godot, lee los parámetros UTM con `JavaScriptBridge` (`window.location.search`)
-   o escucha eventos `postMessage` (`riwi:godot_ready`, `riwi:room_viewed`).
-5. Sirve los `.wasm` con MIME `application/wasm` y cabeceras COOP/COEP si el build usa hilos.
+4. In GDScript, read the UTM parameters with `JavaScriptBridge` (`window.location.search`) or
+   listen for `postMessage` events (`riwi:godot_ready`, `riwi:room_viewed`).
+5. Serve `.wasm` files as `application/wasm` and add COOP/COEP headers if the build uses threads.
 
-## Analítica / Backend (opcional)
+## Analytics API
 
-Crea un archivo `.env` a partir de `.env.example` con `VITE_API_URL` para conectar el backend
-REST (`POST /analytics/events`, `GET /analytics/metrics?range=7d|30d|all`). Sin esa variable,
-la app usa métricas simuladas locales y guarda los eventos en `sessionStorage`.
+The planned FastAPI service in `apps/backend/` exposes:
 
-## Deep links con UTM (Instagram / TikTok / QR)
+- `POST /analytics/events` — anonymous event ingestion (room view, tour start, consent).
+- `GET /analytics/metrics?range=7d|30d|all` — aggregated data for the `/admin` dashboard.
+
+SQLAlchemy models will back both endpoints; the web app only needs `VITE_API_URL` to use them.
+
+## UTM deep links (Instagram / TikTok / QR)
 
 ```
-https://tu-dominio/?utm_source=instagram&utm_medium=story&utm_campaign=feria_barranquilla
-https://tu-dominio/?utm_source=qr_feria&utm_medium=afiche&utm_campaign=feria_barranquilla
+https://your-domain/?utm_source=instagram&utm_medium=story&utm_campaign=feria_barranquilla
+https://your-domain/?utm_source=qr_feria&utm_medium=afiche&utm_campaign=feria_barranquilla
 ```
 
-## Cumplimiento
+## Compliance
 
-Métricas anónimas: tiempo por sala, origen UTM y ciudad aproximada, sin almacenar direcciones
-IP completas (Ley 1581 de 2012). El modal de consentimiento es obligatorio antes de abrir la escena.
+Anonymous metrics only: time per room, UTM source and approximate city, without storing full
+IP addresses (Colombian Law 1581 of 2012). The consent modal is mandatory before opening the
+3D scene.
