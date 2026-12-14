@@ -145,14 +145,12 @@ export interface UiStrings {
   navPartners: string;
   navAdmin: string;
   navStart: string;
-  heroBadge: string;
   heroTitleA: string;
   heroTitleB: string;
   heroTitleEm: string;
   heroEyebrow: string;
   heroTitle: string;
   heroTitleAccent: string;
-  heroChips: string[];
   heroExplore: string;
   heroPara: string;
   ctaStart: string;
@@ -234,14 +232,12 @@ export const UI: Record<Locale, UiStrings> = {
     navPartners: 'Aliados',
     navAdmin: 'Panel Admin',
     navStart: 'Iniciar recorrido',
-    heroBadge: 'Sede Barranquilla',
     heroTitleA: 'Conoce RIWI',
     heroTitleB: 'Barranquilla',
     heroTitleEm: 'desde adentro.',
     heroEyebrow: 'EXPERIENCIA INMERSIVA 3D',
     heroTitle: 'Sede',
     heroTitleAccent: 'Barranquilla',
-    heroChips: ['4–6 min', '6 salas', 'Sin descargar app', 'Godot Web 3D'],
     heroExplore: 'Explorar espacios',
     heroPara:
       'Una experiencia creada por coders para mostrarte dónde el talento, la tecnología y las oportunidades se encuentran. Impulsamos talento Tech nativo en IA de Colombia para el mundo.',
@@ -331,14 +327,12 @@ export const UI: Record<Locale, UiStrings> = {
     navPartners: 'Partners',
     navAdmin: 'Admin Panel',
     navStart: 'Start the tour',
-    heroBadge: 'Barranquilla Campus',
     heroTitleA: 'Meet RIWI',
     heroTitleB: 'Barranquilla',
     heroTitleEm: 'from inside.',
     heroEyebrow: 'IMMERSIVE 3D EXPERIENCE',
     heroTitle: '',
     heroTitleAccent: 'Barranquilla Campus',
-    heroChips: ['4–6 min', '6 rooms', 'No app download', 'Godot Web 3D'],
     heroExplore: 'Explore spaces',
     heroPara:
       'An experience created by coders to show you where talent, technology and opportunity meet. We empower native Tech talent in AI from Colombia to the world.',

@@ -105,6 +105,7 @@ export default function HomePage() {
 
   const { activeSection, scrollToSection } = useAutoSectionScroll(SECTION_IDS, {
     disabled: consentOpen || viewerOpen,
+    headerOffset: 80,
   });
 
   useEffect(() => {
@@ -159,11 +160,12 @@ export default function HomePage() {
           <RevealSection eager className="mx-auto w-full max-w-7xl">
             <div className="grid items-center gap-8 md:gap-10 lg:grid-cols-[1.08fr_0.92fr]">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] font-medium text-[#475569]">
-                    <MapPin strokeWidth={1.5} className="h-3.5 w-3.5 text-[#6B5CE7]" />
-                    {locale === 'es' ? 'Sede Barranquilla' : 'Barranquilla Campus'}
-                    <span className="hidden sm:inline"> · Calle 40 #46-223</span>
+                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#475569]">
+                  <MapPin className="w-4 h-4 text-[#6B5CE7] shrink-0" strokeWidth={1.75} />
+                  <span>
+                    {locale === 'es'
+                      ? 'Sede Barranquilla · Calle 40 #46-223'
+                      : 'Barranquilla Campus · Calle 40 #46-223'}
                   </span>
                 </div>
 
@@ -182,18 +184,7 @@ export default function HomePage() {
                   {t.heroPara}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {t.heroChips.map((chip) => (
-                    <span
-                      key={chip}
-                      className="rounded-full bg-[#F6F5FF] px-3 py-1.5 text-[11px] font-medium text-[#6B5CE7]"
-                    >
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
+                <div className="mt-7 flex flex-wrap gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => openConsent(null)}
@@ -303,7 +294,7 @@ export default function HomePage() {
                       ? 'Zorro Astronauta de RIWI con bandera de Colombia'
                       : 'RIWI Astronaut Fox with Colombian flag'
                   }
-                  className="relative z-10 mx-auto h-auto max-h-[66dvh] w-full max-w-[380px] object-contain mix-blend-multiply sm:max-w-[440px] lg:max-w-[480px]"
+                  className="w-full max-w-[400px] sm:max-w-[460px] h-auto object-contain mx-auto relative z-10 drop-shadow-[0_18px_28px_rgba(19,26,56,0.12)]"
                 />
 
                 {/* Píldora flotante interactiva sobre la base */}

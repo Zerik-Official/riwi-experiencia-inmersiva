@@ -182,11 +182,11 @@ export default function RiwiAiAssistant({
           {/* Header del chat */}
           <header className="flex items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-[#F6F5FF] to-white px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#6B5CE7]/30 bg-white">
+              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#6B5CE7] bg-white">
                 <img
                   src={FOX_IMG}
                   alt="Zorro Astronauta RIWI"
-                  className="h-full w-full object-cover object-top"
+                  className="w-full h-full object-cover object-top scale-125"
                 />
                 <span
                   className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
@@ -383,11 +383,13 @@ export default function RiwiAiAssistant({
         }
         className="group relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#6B5CE7] bg-white shadow-lg transition duration-300 hover:scale-105 hover:shadow-[0_12px_30px_rgba(107,92,231,0.35)] sm:h-16 sm:w-16"
       >
-        <img
-          src={FOX_IMG}
-          alt="Zorro Astronauta </Riwi>"
-          className="h-full w-full rounded-full object-cover object-top"
-        />
+        <div className="h-full w-full overflow-hidden rounded-full">
+          <img
+            src={FOX_IMG}
+            alt="Zorro Astronauta </Riwi>"
+            className="w-full h-full object-cover object-top scale-125"
+          />
+        </div>
 
         {/* Mini distintivo </Riwi> */}
         <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#131A38] px-1.5 py-[1px] font-mono text-[8px] font-bold tracking-tight text-white shadow">
