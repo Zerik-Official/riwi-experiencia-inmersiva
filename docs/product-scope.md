@@ -1,8 +1,8 @@
-# Experiencia inmersiva RIWI Barranquilla
+# RIWI Tour
 
 ## Objetivo del producto
 
-Crear una experiencia web que ayude a las personas a entender qué es RIWI Barranquilla, resolver sus preguntas mediante un asistente de IA representado por un zorrito, explorar la experiencia interactiva en 3D y continuar hacia un canal oficial de RIWI si desean convertirse en coders.
+Crear RIWI Tour, una experiencia web inmersiva que ayude a las personas a entender qué es RIWI Barranquilla, resolver sus preguntas mediante un asistente de IA representado por un zorrito, explorar la experiencia interactiva en 3D y continuar hacia un canal oficial de RIWI si desean convertirse en coders.
 
 ## Alcance de la primera versión
 
