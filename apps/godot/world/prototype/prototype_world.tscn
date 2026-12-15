@@ -1,0 +1,257 @@
+[gd_scene format=3 uid="uid://du2o2sctmi3s6"]
+
+[ext_resource type="Script" uid="uid://cvqspahokgqp2" path="res://world/prototype/prototype_world.gd" id="1_86mn0"]
+[ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="1_bfm0w"]
+[ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="2_ym3kr"]
+[ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="3_mt3bo"]
+[ext_resource type="Texture2D" uid="uid://cecwdqjol0ckd" path="res://addons/sky_3d/assets/textures/noiseClouds.png" id="4_3oe1v"]
+[ext_resource type="Texture2D" uid="uid://2r8ylu6rg5dp" path="res://addons/sky_3d/assets/thirdparty/textures/moon/MoonMap.png" id="5_664mg"]
+[ext_resource type="Texture2D" uid="uid://djpfuyxkryegn" path="res://addons/sky_3d/assets/textures/noise.jpg" id="6_tqcli"]
+[ext_resource type="Texture2D" uid="uid://bm7dot7t7u1q4" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/StarField.jpg" id="7_awg4b"]
+[ext_resource type="Texture2D" uid="uid://c1vwcdcdvb74a" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg" id="8_agr86"]
+[ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="10_sw8su"]
+[ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="11_u8gyf"]
+[ext_resource type="Material" uid="uid://cb5elijsf51xs" path="res://world/materials/grass.tres" id="12_whgcg"]
+[ext_resource type="Material" uid="uid://b14k8qh71ea0j" path="res://world/materials/concrete_floor.tres" id="13_ax3ho"]
+[ext_resource type="Material" uid="uid://cw2w8ewssvjoq" path="res://world/materials/painted_wall.tres" id="14_cuotj"]
+[ext_resource type="Material" uid="uid://dmy34brmcf1oe" path="res://world/materials/glass.tres" id="15_u2ar8"]
+[ext_resource type="Material" uid="uid://bfsu3dixivgsh" path="res://world/materials/accent_light.tres" id="16_0kuky"]
+[ext_resource type="Material" uid="uid://cfes7cw8k2uq4" path="res://world/materials/wood.tres" id="17_akoxy"]
+[ext_resource type="Material" uid="uid://dm2rbue7d1ief" path="res://world/materials/brushed_metal.tres" id="18_syumg"]
+[ext_resource type="PackedScene" uid="uid://4n00n1dqeioa" path="res://actors/visitor/visitor.tscn" id="19_06i42"]
+[ext_resource type="PackedScene" uid="uid://cu8i4r6gfp84g" path="res://ui/touch_controls/touch_controls.tscn" id="20_r02hc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
+shader = ExtResource("2_ym3kr")
+shader_parameter/sky_visible = true
+shader_parameter/color_correction = Vector2(0, 1)
+shader_parameter/ground_color = Color(0.3, 0.3, 0.3, 1)
+shader_parameter/horizon_offset = 0.0
+shader_parameter/atm_darkness = 0.5
+shader_parameter/atm_sun_intensity = 18.0
+shader_parameter/atm_day_tint = Color(0.807843, 0.909804, 1, 1)
+shader_parameter/atm_horizon_light_tint = Color(0.980392, 0.635294, 0.462745, 1)
+shader_parameter/atm_night_tint = Color(0, 0, 0, 0)
+shader_parameter/atm_level_params = Vector3(1, 0, 0)
+shader_parameter/atm_thickness = 0.7
+shader_parameter/atm_beta_ray = Vector3(5.804544e-06, 1.3562913e-05, 3.311258e-05)
+shader_parameter/atm_beta_mie = Vector3(3.038e-08, 3.038e-08, 3.038e-08)
+shader_parameter/sun_light_color = Color(1, 1, 1, 1)
+shader_parameter/sun_disk_color = Color(0.996094, 0.541334, 0.140076, 1)
+shader_parameter/sun_disk_intensity = 30.0
+shader_parameter/sun_disk_size = 0.02
+shader_parameter/atm_sun_mie_tint = Color(1, 1, 1, 1)
+shader_parameter/atm_sun_mie_intensity = 1.0
+shader_parameter/atm_sun_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+shader_parameter/moon_color = Color(1, 1, 1, 1)
+shader_parameter/moon_texture = ExtResource("5_664mg")
+shader_parameter/moon_texture_alignment = Vector3(7, 1.4, 4.8)
+shader_parameter/moon_texture_flip_u = false
+shader_parameter/moon_texture_flip_v = false
+shader_parameter/moon_size = 0.07
+shader_parameter/atm_moon_mie_tint = Color(0.137255, 0.184314, 0.292196, 1)
+shader_parameter/atm_moon_mie_intensity = 0.0
+shader_parameter/atm_moon_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+shader_parameter/starmap_color = Color(0.709804, 0.709804, 0.709804, 0.854902)
+shader_parameter/starmap_texture = ExtResource("8_agr86")
+shader_parameter/starmap_flip_u = false
+shader_parameter/starmap_flip_v = false
+shader_parameter/starmap_alignment = Vector3(2.68288, -0.25891, 0.40101)
+shader_parameter/star_rotation_offset = 9.38899
+shader_parameter/star_rotation = -10.863046115731189
+shader_parameter/star_tilt = -1.2915436464758039
+shader_parameter/star_field_color = Color(1, 1, 1, 1)
+shader_parameter/star_field_texture = ExtResource("7_awg4b")
+shader_parameter/star_scintillation = 0.75
+shader_parameter/star_scintillation_speed = 0.01
+shader_parameter/noise_tex = ExtResource("6_tqcli")
+shader_parameter/clouds_night_color = Color(0.090196, 0.094118, 0.129412, 1)
+shader_parameter/cirrus_visible = true
+shader_parameter/cirrus_intensity = 2.0
+shader_parameter/cirrus_coverage = 0.5
+shader_parameter/cirrus_thickness = 1.7
+shader_parameter/cirrus_absorption = 2.0
+shader_parameter/cirrus_sky_tint_fade = 0.5
+shader_parameter/cirrus_size = 1.0
+shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
+shader_parameter/cirrus_position1 = Vector2(0.22790016, 0.22790016)
+shader_parameter/cirrus_position2 = Vector2(0.22790016, 0.22790016)
+shader_parameter/cirrus_texture = ExtResource("3_mt3bo")
+shader_parameter/cumulus_visible = true
+shader_parameter/cumulus_intensity = 0.6
+shader_parameter/cumulus_coverage = 0.55
+shader_parameter/cumulus_thickness = 0.0243
+shader_parameter/cumulus_absorption = 2.0
+shader_parameter/cumulus_noise_freq = 2.7
+shader_parameter/cumulus_sky_tint_fade = 0.0
+shader_parameter/cumulus_size = 0.5
+shader_parameter/cumulus_position = Vector2(1.1393621, 1.1393621)
+shader_parameter/cumulus_texture = ExtResource("4_3oe1v")
+shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
+shader_parameter/cumulus_mie_intensity = 1.0
+shader_parameter/show_azimuthal_grid = false
+shader_parameter/azimuthal_grid_color = Color(0.87058824, 0.72156864, 0.5294118, 1)
+shader_parameter/azimuthal_grid_rotation_offset = 0.03
+shader_parameter/show_equatorial_grid = false
+shader_parameter/equatorial_grid_color = Color(0, 0.75, 1, 1)
+shader_parameter/equatorial_grid_rotation_offset = 0.03
+shader_parameter/moon_matrix = Basis(0.77747333, -0.60455275, -0.17335272, 0.26586297, 0.5657288, -0.7805561, 0.569958, 0.56077343, 0.6005672)
+
+[sub_resource type="Sky" id="Sky_7jjeh"]
+sky_material = SubResource("ShaderMaterial_k6t7y")
+
+[sub_resource type="Environment" id="Environment_pt4lr"]
+background_mode = 2
+sky = SubResource("Sky_7jjeh")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_sky_contribution = 0.75
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_white = 6.0
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yn0l5"]
+
+[node name="PrototypeWorld" type="Node3D" unique_id=422558774]
+script = ExtResource("1_86mn0")
+
+[node name="Sky3D" type="WorldEnvironment" parent="." unique_id=1153247767]
+environment = SubResource("Environment_pt4lr")
+camera_attributes = SubResource("CameraAttributesPractical_yn0l5")
+script = ExtResource("1_bfm0w")
+current_time = 10.537950000000205
+minutes_per_day = 120.0
+sky_contribution = 0.75
+wind_direction = 2.35619451204804
+
+[node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=2114622944]
+transform = Transform3D(0.89106286, -0.32908165, 0.31258956, 0, 0.68870544, 0.7250413, -0.4538799, -0.64605737, 0.6136798, 0.31258956, 0.7250413, 0.6136798)
+shadow_enabled = true
+
+[node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1439472050]
+transform = Transform3D(0, -0.82167387, 0.569958, 0.7309071, 0.38898322, 0.5607735, -0.682477, 0.4165863, 0.6005672, 0.569958, 0.5607735, 0.6005672)
+light_color = Color(0.572549, 0.776471, 0.956863, 1)
+light_energy = 0.0
+
+[node name="SkyDome" type="Node" parent="Sky3D" unique_id=324649675]
+script = ExtResource("10_sw8su")
+sun_azimuth = -2.6704779
+sun_altitude = -0.759702
+moon_azimuth = -2.3823385
+moon_altitude = -0.9754766
+fog_density = 0.01
+wind_direction = 2.35619451204804
+
+[node name="TimeOfDay" type="Node" parent="Sky3D" unique_id=834276887]
+script = ExtResource("11_u8gyf")
+dome_path = NodePath("../SkyDome")
+minutes_per_day = 120.0
+current_time = 10.537950000000205
+
+[node name="Level" type="Node3D" parent="." unique_id=791468957]
+
+[node name="Grass" type="CSGBox3D" parent="Level" unique_id=25802687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(80, 1, 80)
+material = ExtResource("12_whgcg")
+
+[node name="Plaza" type="CSGBox3D" parent="Level" unique_id=2104808733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+use_collision = true
+size = Vector3(30, 0.1, 30)
+material = ExtResource("13_ax3ho")
+
+[node name="Pavilion" type="Node3D" parent="Level" unique_id=270494068]
+
+[node name="BackWall" type="CSGBox3D" parent="Level/Pavilion" unique_id=114774954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -8)
+use_collision = true
+size = Vector3(14, 4, 0.3)
+material = ExtResource("14_cuotj")
+
+[node name="LeftWall" type="CSGBox3D" parent="Level/Pavilion" unique_id=642489032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.1, -3)
+use_collision = true
+size = Vector3(0.3, 4, 10)
+material = ExtResource("14_cuotj")
+
+[node name="GlassWall" type="CSGBox3D" parent="Level/Pavilion" unique_id=54582358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.1, -3)
+use_collision = true
+size = Vector3(0.1, 4, 10)
+material = ExtResource("15_u2ar8")
+
+[node name="Roof" type="CSGBox3D" parent="Level/Pavilion" unique_id=1948888886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -3)
+use_collision = true
+size = Vector3(14.6, 0.3, 10.6)
+material = ExtResource("14_cuotj")
+
+[node name="AccentStrip" type="CSGBox3D" parent="Level/Pavilion" unique_id=1407369048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -7.82)
+size = Vector3(13, 0.12, 0.06)
+material = ExtResource("16_0kuky")
+
+[node name="BenchLeft" type="CSGBox3D" parent="Level/Pavilion" unique_id=45521366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.325, -6)
+use_collision = true
+size = Vector3(2.4, 0.45, 0.6)
+material = ExtResource("17_akoxy")
+
+[node name="BenchRight" type="CSGBox3D" parent="Level/Pavilion" unique_id=2021757999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.325, -6)
+use_collision = true
+size = Vector3(2.4, 0.45, 0.6)
+material = ExtResource("17_akoxy")
+
+[node name="ColumnA" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=1561627768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 2.1, 1.8)
+use_collision = true
+radius = 0.2
+height = 4.0
+sides = 16
+material = ExtResource("18_syumg")
+
+[node name="ColumnB" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=809518833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.1, 1.8)
+use_collision = true
+radius = 0.2
+height = 4.0
+sides = 16
+material = ExtResource("18_syumg")
+
+[node name="ColumnC" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=336767076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.1, 1.8)
+use_collision = true
+radius = 0.2
+height = 4.0
+sides = 16
+material = ExtResource("18_syumg")
+
+[node name="ColumnD" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=1077010650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 2.1, 1.8)
+use_collision = true
+radius = 0.2
+height = 4.0
+sides = 16
+material = ExtResource("18_syumg")
+
+[node name="Lookout" type="Node3D" parent="Level" unique_id=875090113]
+
+[node name="Platform" type="CSGBox3D" parent="Level/Lookout" unique_id=1898694288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.7, 3)
+use_collision = true
+size = Vector3(4, 1.2, 4)
+material = ExtResource("17_akoxy")
+
+[node name="Ramp" type="CSGBox3D" parent="Level/Lookout" unique_id=1478154005]
+transform = Transform3D(1, 0, 0, 0, 0.98061466, -0.19594614, 0, 0.19594614, 0.98061466, 11, 0.6, 8)
+use_collision = true
+size = Vector3(3, 0.2, 6.12)
+material = ExtResource("13_ax3ho")
+
+[node name="Visitor" parent="." unique_id=1896449229 instance=ExtResource("19_06i42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 10)
+
+[node name="TouchControls" parent="." unique_id=711961466 instance=ExtResource("20_r02hc")]
