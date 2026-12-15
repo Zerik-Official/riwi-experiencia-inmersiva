@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="VisitorMovementSettings" format=3 uid="uid://bna5bqtn2g3j0"]
+
+[ext_resource type="Script" uid="uid://ctdn3fuxsbemn" path="res://actors/visitor/visitor_movement_settings.gd" id="1_n0u73"]
+
+[resource]
+script = ExtResource("1_n0u73")

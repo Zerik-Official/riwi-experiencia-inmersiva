@@ -1,0 +1,41 @@
+## First-person visitor that walks through the experience with gravity and collisions.
+## Reads the [code]move_*[/code] and [code]jump[/code] actions, which are fed by keyboard, gamepad or the touch controls.
+class_name Visitor
+extends CharacterBody3D
+
+@export var settings: VisitorMovementSettings
+
+@onready var _look: VisitorLook = $VisitorLook
+@onready var _head: Node3D = $Head
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+
+func _ready() -> void:
+	_look.setup(self, _head, settings)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * settings.gravity_scale * delta
+	elif Input.is_action_just_pressed(&"jump"):
+		velocity.y = settings.jump_velocity
+	var target: Vector3 = _read_move_direction() * settings.walk_speed
+	var rate: float = settings.acceleration if target != Vector3.ZERO else settings.deceleration
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(target, rate * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	move_and_slide()
+
+
+## Forwards a touch drag in screen pixels to the camera look.
+func apply_touch_look(drag: Vector2) -> void:
+	_look.apply_touch_drag(drag)
+
+
+func _read_move_direction() -> Vector3:
+	var input: Vector2 = Vector2(
+		Input.get_axis(&"move_left", &"move_right"),
+		Input.get_axis(&"move_forward", &"move_back")
+	).limit_length(1.0)
+	return transform.basis * Vector3(input.x, 0.0, input.y)
