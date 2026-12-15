@@ -41,5 +41,4 @@ desktop.ini
 *.tmp
 
 # Agents and build artifacts
-.agents/*
 build/*
