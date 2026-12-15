@@ -1,0 +1,63 @@
+name: Setup Godot
+description: Download a headless-capable Godot editor (and optionally its export templates), cached by version, and expose it as $GODOT.
+
+inputs:
+  version:
+    description: Godot release, for example 4.7.2-stable.
+    required: true
+  export-templates:
+    description: Also install the export templates.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve paths
+      id: paths
+      shell: bash
+      run: |
+        version="${{ inputs.version }}"
+        echo "bin_dir=$HOME/.godot-bin/$version" >> "$GITHUB_OUTPUT"
+        templates_dir="$HOME/.local/share/godot/export_templates/${version/-/.}"
+        echo "templates_dir=$templates_dir" >> "$GITHUB_OUTPUT"
+        {
+          echo "cache_paths<<EOF"
+          echo "$HOME/.godot-bin/$version"
+          if [ "${{ inputs.export-templates }}" = "true" ]; then echo "$templates_dir"; fi
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Cache Godot
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.paths.outputs.cache_paths }}
+        key: godot-${{ runner.os }}-${{ inputs.version }}-templates-${{ inputs.export-templates }}
+
+    - name: Download Godot
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        base="https://github.com/godotengine/godot/releases/download/${{ inputs.version }}"
+        mkdir -p "${{ steps.paths.outputs.bin_dir }}"
+        curl -fsSL -o /tmp/godot.zip "$base/Godot_v${{ inputs.version }}_linux.x86_64.zip"
+        unzip -q /tmp/godot.zip -d /tmp/godot
+        mv /tmp/godot/Godot_v${{ inputs.version }}_linux.x86_64 "${{ steps.paths.outputs.bin_dir }}/godot"
+        chmod +x "${{ steps.paths.outputs.bin_dir }}/godot"
+
+    - name: Download export templates
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.export-templates == 'true'
+      shell: bash
+      run: |
+        base="https://github.com/godotengine/godot/releases/download/${{ inputs.version }}"
+        mkdir -p "${{ steps.paths.outputs.templates_dir }}"
+        curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${{ inputs.version }}_export_templates.tpz"
+        unzip -q /tmp/templates.tpz -d /tmp/templates
+        mv /tmp/templates/templates/* "${{ steps.paths.outputs.templates_dir }}/"
+
+    - name: Expose GODOT
+      shell: bash
+      run: |
+        echo "GODOT=${{ steps.paths.outputs.bin_dir }}/godot" >> "$GITHUB_ENV"
+        "${{ steps.paths.outputs.bin_dir }}/godot" --version
