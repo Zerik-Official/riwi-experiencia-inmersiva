@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://4n00n1dqeioa"]
+
+[ext_resource type="Script" uid="uid://b0v5whcn1a2hf" path="res://actors/visitor/visitor.gd" id="1_tbqjm"]
+[ext_resource type="Resource" uid="uid://bna5bqtn2g3j0" path="res://actors/visitor/visitor_movement_settings.tres" id="2_t6lpo"]
+[ext_resource type="Script" uid="uid://c5ytihs257mr" path="res://actors/visitor/visitor_look.gd" id="3_fa27f"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ex0hb"]
+radius = 0.35
+height = 1.75
+
+[node name="Visitor" type="CharacterBody3D" unique_id=1896449229]
+floor_snap_length = 0.3
+script = ExtResource("1_tbqjm")
+settings = ExtResource("2_t6lpo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=713927323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("CapsuleShape3D_ex0hb")
+
+[node name="Head" type="Node3D" parent="." unique_id=1971848191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=885995482]
+current = true
+fov = 72.0
+
+[node name="VisitorLook" type="Node" parent="." unique_id=99063908]
+script = ExtResource("3_fa27f")
