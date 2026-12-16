@@ -1,13 +1,13 @@
 # Base de conocimiento del asistente de RIWI Tour
 
-> Estado del documento: borrador pendiente de validación oficial por RIWI.
+> Estado del documento: borrador pendiente de validación por el equipo de desarrollo.
 
-Esta base contiene información que el zorrito puede utilizar para orientar a los visitantes de la experiencia web inmersiva RIWI Tour. Cada entrada debe conservar su fuente, estado y fecha de revisión antes de publicarse como contenido oficial.
+Esta base contiene información que el zorrito puede utilizar para orientar a los visitantes de la experiencia web inmersiva RIWI Tour. Cada entrada debe conservar su fuente, estado y fecha de revisión antes de publicarse. El equipo decide qué información es válida y publicable; no se requiere aprobación externa.
 
 ## Estados
 
 - `draft`: propuesta pendiente de revisión.
-- `approved`: validada por la persona responsable y autorizada para producción.
+- `approved`: validada por una persona del equipo (`reviewed_by`) y autorizada para producción.
 - `retired`: retirada porque está desactualizada o ya no aplica.
 
 ## Reglas de uso
@@ -17,6 +17,10 @@ Esta base contiene información que el zorrito puede utilizar para orientar a lo
 - Las fechas, requisitos, convocatorias, becas, costos y decisiones de admisión deben validarse antes de publicarse.
 - El asistente no debe afirmar que una persona fue aceptada o que tiene un cupo asignado.
 - La información de la convocatoria debe mantenerse separada de la información general de la experiencia.
+- Cada entrada tiene un id estable (`KB-nnn`) y debe existir en español e inglés antes de aprobarse.
+- La información que cambia con el tiempo (fechas, convocatorias, becas, precios, requisitos) debe incluir una fecha de vigencia (`valid_until`).
+- La fuente (`source`) indica de dónde proviene la información para que cualquier miembro del equipo pueda verificarla.
+- El formato final de las entradas y su carga en el asistente se definen en la historia #3; el comportamiento del asistente, en #2, #6 y #7.
 
 ## Entradas iniciales
 
@@ -112,7 +116,7 @@ Esta base contiene información que el zorrito puede utilizar para orientar a lo
 
 | Campo | Valor pendiente |
 | --- | --- |
-| Responsable de validación institucional | Por definir con RIWI |
+| Responsable de validación | Persona del equipo, por definir |
 | Fecha de validación | Por definir |
 | Versión de la política de datos | Por definir |
 | Versión de los términos de convocatoria | Por definir |
@@ -122,7 +126,7 @@ Esta base contiene información que el zorrito puede utilizar para orientar a lo
 ## Checklist para publicar una entrada
 
 - [ ] La fuente fue revisada.
-- [ ] El contenido fue aprobado por RIWI.
+- [ ] El contenido fue aprobado por el equipo.
 - [ ] La respuesta no contiene información temporal sin fecha de vigencia.
 - [ ] Los enlaces fueron comprobados.
 - [ ] La entrada tiene responsable y fecha de revisión.
