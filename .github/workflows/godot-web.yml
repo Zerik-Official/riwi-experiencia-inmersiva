@@ -42,6 +42,11 @@ jobs:
       - name: Import project
         run: bash .github/scripts/godot-prepare-project.sh "$PROJECT_DIR"
 
+      - name: Configure backend URL
+        env:
+          RIWI_BACKEND_URL: ${{ vars.RIWI_BACKEND_URL }}
+        run: bash .github/scripts/godot-set-backend-url.sh "$PROJECT_DIR"
+
       - name: Export Web build
         run: bash .github/scripts/godot-export-web.sh "$PROJECT_DIR" "$OUTPUT_DIR"
 

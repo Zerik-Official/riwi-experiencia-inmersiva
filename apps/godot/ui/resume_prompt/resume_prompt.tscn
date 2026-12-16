@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://c2y7gihvhgfg8"]
+
+[ext_resource type="Script" path="res://ui/resume_prompt/resume_prompt.gd" id="1_3j8mq"]
+
+[node name="ResumePrompt" type="CanvasLayer" unique_id=247557667]
+layer = 90
+script = ExtResource("1_3j8mq")
+
+[node name="Root" type="Control" parent="." unique_id=1615870793]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Root" unique_id=443861035]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.7019608)
+
+[node name="Center" type="CenterContainer" parent="Root" unique_id=624168230]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=2076266323]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel" unique_id=81710832]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="Root/Center/Panel/Margin" unique_id=1717053162]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/Content" unique_id=1502282471]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Bienvenido de nuevo"
+horizontal_alignment = 1
+
+[node name="LoadingLabel" type="Label" parent="Root/Center/Panel/Margin/Content" unique_id=1241189530]
+layout_mode = 2
+text = "Cargando tu recorrido…"
+horizontal_alignment = 1
+
+[node name="ChoiceBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/Content" unique_id=1166867248]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MessageLabel" type="Label" parent="Root/Center/Panel/Margin/Content/ChoiceBox" unique_id=696805883]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ResumeButton" type="Button" parent="Root/Center/Panel/Margin/Content/ChoiceBox" unique_id=521453587]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Continuar"
+
+[node name="RestartButton" type="Button" parent="Root/Center/Panel/Margin/Content/ChoiceBox" unique_id=469556273]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Empezar de nuevo"

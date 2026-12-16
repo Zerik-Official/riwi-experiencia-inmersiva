@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Removes references to the local-only godot_ai editor addon (git-ignored) so the
-# project imports and exports cleanly on CI, then runs the first import.
+# Removes the references to the godot_ai editor addon (plugin entry and game helper autoload)
+# so CI never starts its MCP server and the project imports and exports cleanly, then runs
+# the first import.
 set -euo pipefail
 
 : "${GODOT:?GODOT must point to the Godot executable}"

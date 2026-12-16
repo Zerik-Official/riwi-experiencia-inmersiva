@@ -1,0 +1,89 @@
+site_name: RIWI Tour
+site_description: Immersive 3D experience of the RIWI Barranquilla campus
+site_url: https://zerik-official.github.io/riwi-tour/docs/
+docs_dir: docs
+exclude_docs: |
+  README.md
+  generals/
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: folder
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: es
+          name: Español
+          build: true
+          nav_translations:
+            Home: Inicio
+            Getting started: Primeros pasos
+            Architecture: Arquitectura
+            Overview: Visión general
+            Progress sync: Sincronización del progreso
+            Services: Servicios
+            Game (Godot): Juego (Godot)
+            Web app: Aplicación web
+            Backend: Backend
+            Operations: Operación
+            Testing and CI: Pruebas y CI
+            Deployment: Despliegue
+            Glossary: Glosario
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Architecture:
+      - Overview: architecture.md
+      - Progress sync: progress-sync.md
+  - Services:
+      - services/index.md
+      - Game (Godot): services/godot.md
+      - Web app: services/web.md
+      - Backend: services/backend.md
+  - Operations:
+      - Testing and CI: testing.md
+      - Deployment: deployment.md
+  - Glossary: glossary.md

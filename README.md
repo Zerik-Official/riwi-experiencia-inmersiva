@@ -49,21 +49,25 @@ riwi-experiencia-inmersiva/
 │   │   ├── public/assets/     # Figma assets and RIWI logos
 │   │   ├── public/colaboradores/  # Partner logos
 │   │   └── src/               # components, pages, data, services, hooks, types
-│   ├── godot/                 # Godot 4 project (GDScript) — Web export
-│   └── backend/               # FastAPI + SQLAlchemy service
-├── .github/                   # README preview images
-├── .gitignore
-├── README.md                  # English documentation
-└── README.es.md               # Spanish documentation
+│   ├── godot/                 # Godot 4.7 project (GDScript) — Web export
+│   └── backend/               # FastAPI + SQLAlchemy service (not implemented yet)
+├── docs/
+│   ├── en/                    # English technical documentation
+│   └── es/                    # Spanish technical documentation
+├── .github/                   # CI workflows, scripts and README preview images
+├── mkdocs.yml                 # Documentation site
+├── README.md                  # English overview
+└── README.es.md               # Spanish overview
 ```
 
-`apps/godot/` and `apps/backend/` currently hold only `.gitkeep` files to reserve the
-structure; their sources will land in those folders as each app is built.
+`apps/godot/` holds the 3D experience prototype: first-person movement, touch controls, the
+anonymous visitor identity and saving and resuming progress. `apps/backend/` only reserves
+the folder until the service is built; the game works without it.
 
 ## Requirements
 
 - Bun 1.1+ (package manager and runtime for the web app)
-- Godot 4.x with the Web export templates (to build the 3D tour)
+- Godot 4.7.2 with the Web export templates (to run and build the 3D tour)
 - Python 3.12+ (to run the FastAPI backend)
 
 ## Getting started
@@ -81,6 +85,12 @@ bun run preview  # serves the build at http://localhost:4173
 Copy `apps/web/.env.example` to `apps/web/.env` and set `VITE_API_URL` to connect the REST
 backend. Without that variable, metrics are mocked locally and events are kept in
 `sessionStorage`.
+
+## Documentation
+
+The technical documentation lives in [`docs/`](docs/README.md), in English and Spanish, and is
+published at <https://zerik-official.github.io/riwi-tour/docs/>. Start with
+[Getting started](docs/en/getting-started.md) to install Bun and Godot and run both apps.
 
 ## Routes
 
