@@ -1,6 +1,6 @@
 # Despliegue
 
-RIWI Tour **todavía no tiene despliegue automatizado**. El CI compila ambas apps en cada cambio y la documentación se despliega en GitHub Pages en `main`. Esta página explica cómo se exporta el juego, cómo conoce la URL del backend y qué debe ofrecer el hosting estático.
+El CI compila ambas apps en cada cambio. El workflow **Deploy** publica la web y el juego en Cloudflare, y la documentación se despliega en GitHub Pages en `main`. Esta página explica cómo se exporta y se despliega el juego, cómo conoce la URL del backend y qué debe ofrecer el hosting estático.
 
 ## Cómo encaja todo
 
@@ -62,6 +62,49 @@ cd build/web && python -m http.server 8000
 ```
 
 Una página local se sirve por `http`, así que ahí se permite una URL `ws://`.
+
+## Desplegar en Cloudflare
+
+El workflow **Deploy** publica la web y el juego en cada push a `dev` y `main`, y puede lanzarse a mano desde la pestaña **Actions**. `main` es el sitio de producción en <https://riwi-tour.zerikapi.site>; `dev` se publica como vista previa del mismo proyecto de Cloudflare Pages.
+
+```mermaid
+flowchart LR
+    godot["Export Web de Godot"] --> split["godot-cdn.py prepare"]
+    split -->|"index.wasm, index.pck<br/>nombrados por SHA-256"| r2["Bucket R2<br/>riwi-tour-assets"]
+    split -->|"archivos livianos + redirecciones"| web["bun run build"]
+    web --> pages["Cloudflare Pages<br/>riwi-tour"]
+    pages -.->|"redirección 302"| r2
+```
+
+Cloudflare Pages rechaza los archivos de más de 25 MiB, y el binario del motor y el paquete del juego son más grandes. Por eso el workflow divide el export:
+
+- **Archivos livianos** (`index.html`, `index.js`, los audio worklets y los iconos) van a `apps/web/public/godot/` y los publica Pages junto con la web.
+- **Archivos pesados** (`index.wasm` e `index.pck`) se suben al bucket R2 como `game/objects/<sha256>.<ext>`, con caché inmutable. Un archivo cuyo hash ya está en el bucket no se vuelve a subir.
+- Un archivo `_redirects` generado envía `/godot/index.wasm` y `/godot/index.pck` a la URL del CDN con hash. El motor sigue pidiéndolos al mismo origen y el navegador sigue la redirección hacia `https://riwi-tour-cdn.zerikapi.site`, que responde con las cabeceras CORS configuradas en el bucket.
+- Cada despliegue escribe un manifiesto en `game/releases/<rama>/`. Tras un despliegue exitoso se borran los objetos que ninguna de las cinco versiones más recientes de cada rama referencia y que tienen más de siete días. Conservar varias versiones permite que un navegador con una página anterior abierta siga descargando sus archivos.
+
+### Ejecutarlo a mano
+
+Abre **Actions → Deploy → Run workflow**, elige la rama a compilar y define:
+
+- **target**: `preview` publica en la vista previa `dev` de Pages; `production` solo se acepta cuando el workflow corre sobre `main`.
+- **publish**: apágalo para un simulacro que exporta el juego, lo divide y compila la web sin subir ni desplegar nada.
+
+Una ejecución manual de `preview` desde cualquier rama permite probar el pipeline antes de fusionarlo. Los pull requests que cambian el workflow, sus scripts o el action de Godot ejecutan el simulacro automáticamente.
+
+### Configuración
+
+| Nombre | Tipo | Valor |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Secreto | Token de API de cuenta con **Cloudflare Pages: Edit** sobre la cuenta. |
+| `CLOUDFLARE_ACCOUNT_ID` | Secreto | Identificador de la cuenta de Cloudflare. |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Secretos | Token de R2 con **Object Read & Write**, limitado al bucket `riwi-tour-assets`. |
+| `CLOUDFLARE_PAGES_PROJECT` | Variable | `riwi-tour`. |
+| `R2_BUCKET` | Variable | `riwi-tour-assets`. |
+| `CDN_BASE_URL` | Variable | `https://riwi-tour-cdn.zerikapi.site`. |
+| `RIWI_BACKEND_URL` | Variable | Opcional, ver [URL del backend](#url-del-backend). |
+
+El primer paso del workflow falla indicando el nombre de cualquier valor que falte. La regla CORS del bucket debe listar todos los orígenes que sirven el juego: el dominio de producción, `riwi-tour.pages.dev`, `dev.riwi-tour.pages.dev` y los hosts de desarrollo local.
 
 ## Requisitos del hosting
 

@@ -1,0 +1,171 @@
+name: Deploy
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - ".github/workflows/deploy.yml"
+      - ".github/scripts/godot-*"
+      - ".github/actions/setup-godot/**"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to publish. Production is only allowed when the workflow runs on main.
+        type: choice
+        options:
+          - preview
+          - production
+        default: preview
+      publish:
+        description: Upload and deploy. Turn it off to run every build and check without touching Cloudflare.
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  PROJECT_DIR: apps/godot
+  EXPORT_DIR: build/web
+  CDN_PREFIX: game
+  PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'riwi-tour' }}
+  PUBLISH: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+  DEPLOY_BRANCH: ${{ github.event_name == 'workflow_dispatch' && (inputs.target == 'production' && 'main' || 'dev') || github.ref_name }}
+
+jobs:
+  deploy:
+    name: Build and deploy to Cloudflare
+    runs-on: ubuntu-latest
+    env:
+      R2_ENDPOINT_URL: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Check the deployment configuration
+        if: env.PUBLISH == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CDN_BASE_URL: ${{ vars.CDN_BASE_URL }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY CDN_BASE_URL R2_BUCKET; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set"
+              missing=1
+            fi
+          done
+          if [ "$DEPLOY_BRANCH" = "main" ] && [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Production can only be published from main, not from $GITHUB_REF_NAME"
+            missing=1
+          fi
+          echo "Publishing $GITHUB_SHA from $GITHUB_REF_NAME to the $DEPLOY_BRANCH branch of Cloudflare Pages"
+          exit "$missing"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          export-templates: "true"
+
+      - name: Import project
+        run: bash .github/scripts/godot-prepare-project.sh "$PROJECT_DIR"
+
+      - name: Configure backend URL
+        env:
+          RIWI_BACKEND_URL: ${{ vars.RIWI_BACKEND_URL }}
+        run: bash .github/scripts/godot-set-backend-url.sh "$PROJECT_DIR"
+
+      - name: Export Web build
+        run: bash .github/scripts/godot-export-web.sh "$PROJECT_DIR" "$EXPORT_DIR"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the R2 client
+        if: env.PUBLISH == 'true'
+        run: pip install "boto3>=1.36"
+
+      - name: Split the game between Pages and the CDN
+        env:
+          CDN_BASE_URL: ${{ vars.CDN_BASE_URL || 'https://cdn.example.invalid' }}
+          GIT_SHA: ${{ github.sha }}
+        run: |
+          python .github/scripts/godot-cdn.py prepare \
+            --export-dir "$EXPORT_DIR" \
+            --site-dir apps/web/public/godot \
+            --redirects-file apps/web/public/_redirects \
+            --cdn-base-url "$CDN_BASE_URL" \
+            --prefix "$CDN_PREFIX" \
+            --channel "$DEPLOY_BRANCH" \
+            --git-sha "$GIT_SHA" \
+            --manifest build/cdn-manifest.json
+
+      - name: Upload the new game files to R2
+        if: env.PUBLISH == 'true'
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          python .github/scripts/godot-cdn.py upload \
+            --bucket "$R2_BUCKET" \
+            --endpoint-url "$R2_ENDPOINT_URL" \
+            --prefix "$CDN_PREFIX" \
+            --manifest build/cdn-manifest.json
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: bun install --frozen-lockfile
+
+      - name: Type-check and build the web app
+        working-directory: apps/web
+        run: bun run build
+
+      - name: Check the build output
+        run: |
+          test -s apps/web/dist/index.html
+          test -s apps/web/dist/godot/index.html
+          test -s apps/web/dist/_redirects
+          if find apps/web/dist -type f -size +25M | grep -q .; then
+            echo "::error::A file exceeds the 25 MiB limit of Cloudflare Pages"
+            exit 1
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: env.PUBLISH == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
+          command: pages deploy dist --project-name=${{ env.PROJECT }} --branch=${{ env.DEPLOY_BRANCH }} --commit-dirty=true
+
+      - name: Delete game files that no recent release uses
+        if: env.PUBLISH == 'true'
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          python .github/scripts/godot-cdn.py prune \
+            --bucket "$R2_BUCKET" \
+            --endpoint-url "$R2_ENDPOINT_URL" \
+            --prefix "$CDN_PREFIX" \
+            --keep 5 \
+            --min-age-days 7

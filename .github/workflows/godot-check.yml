@@ -15,6 +15,7 @@ on:
       - ".github/actions/setup-godot/**"
       - ".github/scripts/godot-*.sh"
       - ".github/workflows/godot-check.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

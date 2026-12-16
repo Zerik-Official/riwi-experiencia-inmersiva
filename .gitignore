@@ -1,5 +1,7 @@
 node_modules/
 dist/
+build/
+apps/web/public/_redirects
 .env
 .env.local
 *.local
