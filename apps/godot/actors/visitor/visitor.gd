@@ -10,6 +10,11 @@ extends CharacterBody3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+## Up/down look angle of the camera in radians; positive looks up.
+var camera_pitch: float:
+	get:
+		return _head.rotation.x
+
 
 func _ready() -> void:
 	_look.setup(self, _head, settings)
@@ -26,6 +31,16 @@ func _physics_process(delta: float) -> void:
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	move_and_slide()
+
+
+## Teleports the visitor to [param target] looking along [param yaw] and [param pitch] radians, and stops any movement.
+## The pitch is clamped to the limit of the movement settings.
+func place_at(target: Vector3, yaw: float, pitch: float) -> void:
+	global_position = target
+	rotation.y = yaw
+	var max_pitch: float = deg_to_rad(settings.max_pitch_degrees)
+	_head.rotation.x = clampf(pitch, -max_pitch, max_pitch)
+	velocity = Vector3.ZERO
 
 
 ## Forwards a touch drag in screen pixels to the camera look.

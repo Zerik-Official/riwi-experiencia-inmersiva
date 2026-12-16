@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://qovd84px6pce"]
+
+[ext_resource type="Script" path="res://ui/debug_overlay/debug_overlay.gd" id="1_38iuu"]
+
+[node name="DebugOverlay" type="CanvasLayer" unique_id=1148152916]
+layer = 100
+script = ExtResource("1_38iuu")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1347715255]
+offset_left = 12.0
+offset_top = 12.0
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=23044155]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Label" type="Label" parent="Panel/Margin" unique_id=270059704]
+layout_mode = 2
+text = "Debug"

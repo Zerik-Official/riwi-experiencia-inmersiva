@@ -20,6 +20,8 @@
 [ext_resource type="Material" uid="uid://dm2rbue7d1ief" path="res://world/materials/brushed_metal.tres" id="18_syumg"]
 [ext_resource type="PackedScene" uid="uid://4n00n1dqeioa" path="res://actors/visitor/visitor.tscn" id="19_06i42"]
 [ext_resource type="PackedScene" uid="uid://cu8i4r6gfp84g" path="res://ui/touch_controls/touch_controls.tscn" id="20_r02hc"]
+[ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
+[ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -255,3 +257,9 @@ material = ExtResource("13_ax3ho")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 10)
 
 [node name="TouchControls" parent="." unique_id=711961466 instance=ExtResource("20_r02hc")]
+
+[node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor")]
+script = ExtResource("21_mt3bo")
+visitor = NodePath("../Visitor")
+
+[node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
