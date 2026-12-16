@@ -1,6 +1,6 @@
 # Deployment
 
-RIWI Tour has **no automated deployment yet**. CI builds both apps on every change, and the documentation is deployed to GitHub Pages on `main`. This page explains how the game is exported, how it learns the backend URL, and what the static hosting must provide.
+CI builds both apps on every change. The **Deploy** workflow publishes the web app and the game to Cloudflare, and the documentation is deployed to GitHub Pages on `main`. This page explains how the game is exported and deployed, how it learns the backend URL, and what the static hosting must provide.
 
 ## How it fits together
 
@@ -62,6 +62,49 @@ cd build/web && python -m http.server 8000
 ```
 
 A local page is served over `http`, so there a `ws://` URL is allowed.
+
+## Deploy to Cloudflare
+
+The **Deploy** workflow publishes the web app and the game on every push to `dev` and `main`, and it can be started by hand from the **Actions** tab. `main` is the production site at <https://riwi-tour.zerikapi.site>; `dev` is published as a preview of the same Cloudflare Pages project.
+
+```mermaid
+flowchart LR
+    godot["Godot Web export"] --> split["godot-cdn.py prepare"]
+    split -->|"index.wasm, index.pck<br/>named by SHA-256"| r2["R2 bucket<br/>riwi-tour-assets"]
+    split -->|"light files + redirects"| web["bun run build"]
+    web --> pages["Cloudflare Pages<br/>riwi-tour"]
+    pages -.->|"302 redirect"| r2
+```
+
+Cloudflare Pages rejects files above 25 MiB, and the engine binary and the game package are larger. The workflow therefore splits the export:
+
+- **Light files** (`index.html`, `index.js`, the audio worklets and icons) go into `apps/web/public/godot/` and are published by Pages with the web app.
+- **Heavy files** (`index.wasm` and `index.pck`) are uploaded to the R2 bucket as `game/objects/<sha256>.<ext>`, with an immutable cache lifetime. A file whose hash is already in the bucket is not uploaded again.
+- A generated `_redirects` file sends `/godot/index.wasm` and `/godot/index.pck` to the hashed CDN URL, so the engine keeps requesting them from the same origin and the browser follows the redirect to `https://riwi-tour-cdn.zerikapi.site`. The CDN answers with the CORS headers configured on the bucket.
+- Each deployment writes a manifest to `game/releases/<branch>/`. After a successful deployment, objects that none of the newest five releases of any branch reference, and that are older than seven days, are deleted. Keeping several releases lets a browser that still has an older page open keep downloading its files.
+
+### Run it by hand
+
+Open **Actions → Deploy → Run workflow**, pick the branch to build and set:
+
+- **target**: `preview` publishes to the `dev` preview of Pages; `production` is accepted only when the workflow runs on `main`.
+- **publish**: turn it off for a dry run that exports the game, splits it and builds the web app without uploading or deploying anything.
+
+A manual preview run from any branch lets the pipeline be tested before it is merged. Pull requests that change the workflow, its scripts or the Godot setup action run the dry run automatically.
+
+### Configuration
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Secret | Account API token with **Cloudflare Pages: Edit** on the account. |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account identifier. |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Secrets | R2 token with **Object Read & Write**, limited to the `riwi-tour-assets` bucket. |
+| `CLOUDFLARE_PAGES_PROJECT` | Variable | `riwi-tour`. |
+| `R2_BUCKET` | Variable | `riwi-tour-assets`. |
+| `CDN_BASE_URL` | Variable | `https://riwi-tour-cdn.zerikapi.site`. |
+| `RIWI_BACKEND_URL` | Variable | Optional, see [Backend URL](#backend-url). |
+
+The first step of the workflow fails with the name of any missing value. The bucket CORS rule must list every origin that serves the game: the production domain, `riwi-tour.pages.dev`, `dev.riwi-tour.pages.dev` and the local development hosts.
 
 ## Hosting requirements
 
