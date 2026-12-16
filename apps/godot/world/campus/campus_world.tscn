@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://du2o2sctmi3s6"]
 
-[ext_resource type="Script" uid="uid://cvqspahokgqp2" path="res://world/prototype/prototype_world.gd" id="1_86mn0"]
+[ext_resource type="Script" uid="uid://cvqspahokgqp2" path="res://world/campus/campus_world.gd" id="1_86mn0"]
 [ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="1_bfm0w"]
 [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="2_ym3kr"]
 [ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="3_mt3bo"]
@@ -11,13 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://c1vwcdcdvb74a" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg" id="8_agr86"]
 [ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="10_sw8su"]
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="11_u8gyf"]
-[ext_resource type="Material" uid="uid://cb5elijsf51xs" path="res://world/materials/grass.tres" id="12_whgcg"]
-[ext_resource type="Material" uid="uid://b14k8qh71ea0j" path="res://world/materials/concrete_floor.tres" id="13_ax3ho"]
-[ext_resource type="Material" uid="uid://cw2w8ewssvjoq" path="res://world/materials/painted_wall.tres" id="14_cuotj"]
-[ext_resource type="Material" uid="uid://dmy34brmcf1oe" path="res://world/materials/glass.tres" id="15_u2ar8"]
-[ext_resource type="Material" uid="uid://bfsu3dixivgsh" path="res://world/materials/accent_light.tres" id="16_0kuky"]
-[ext_resource type="Material" uid="uid://cfes7cw8k2uq4" path="res://world/materials/wood.tres" id="17_akoxy"]
-[ext_resource type="Material" uid="uid://dm2rbue7d1ief" path="res://world/materials/brushed_metal.tres" id="18_syumg"]
+[ext_resource type="PackedScene" uid="uid://05pygrmbmkop" path="res://world/exterior/exterior_level.tscn" id="12_exterior"]
 [ext_resource type="PackedScene" uid="uid://4n00n1dqeioa" path="res://actors/visitor/visitor.tscn" id="19_06i42"]
 [ext_resource type="PackedScene" uid="uid://cu8i4r6gfp84g" path="res://ui/touch_controls/touch_controls.tscn" id="20_r02hc"]
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
@@ -116,7 +110,7 @@ tonemap_white = 6.0
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yn0l5"]
 
-[node name="PrototypeWorld" type="Node3D" unique_id=422558774]
+[node name="CampusWorld" type="Node3D" unique_id=422558774]
 script = ExtResource("1_86mn0")
 
 [node name="Sky3D" type="WorldEnvironment" parent="." unique_id=1153247767]
@@ -131,6 +125,8 @@ wind_direction = 2.35619451204804
 [node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=2114622944]
 transform = Transform3D(0.89106286, -0.32908165, 0.31258956, 0, 0.68870544, 0.7250413, -0.4538799, -0.64605737, 0.6136798, 0.31258956, 0.7250413, 0.6136798)
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1439472050]
 transform = Transform3D(0, -0.82167387, 0.569958, 0.7309071, 0.38898322, 0.5607735, -0.682477, 0.4165863, 0.6005672, 0.569958, 0.5607735, 0.6005672)
@@ -152,111 +148,10 @@ dome_path = NodePath("../SkyDome")
 minutes_per_day = 120.0
 current_time = 10.537950000000205
 
-[node name="Level" type="Node3D" parent="." unique_id=791468957]
-
-[node name="Grass" type="CSGBox3D" parent="Level" unique_id=25802687]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-use_collision = true
-size = Vector3(80, 1, 80)
-material = ExtResource("12_whgcg")
-
-[node name="Plaza" type="CSGBox3D" parent="Level" unique_id=2104808733]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-use_collision = true
-size = Vector3(30, 0.1, 30)
-material = ExtResource("13_ax3ho")
-
-[node name="Pavilion" type="Node3D" parent="Level" unique_id=270494068]
-
-[node name="BackWall" type="CSGBox3D" parent="Level/Pavilion" unique_id=114774954]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -8)
-use_collision = true
-size = Vector3(14, 4, 0.3)
-material = ExtResource("14_cuotj")
-
-[node name="LeftWall" type="CSGBox3D" parent="Level/Pavilion" unique_id=642489032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.1, -3)
-use_collision = true
-size = Vector3(0.3, 4, 10)
-material = ExtResource("14_cuotj")
-
-[node name="GlassWall" type="CSGBox3D" parent="Level/Pavilion" unique_id=54582358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.1, -3)
-use_collision = true
-size = Vector3(0.1, 4, 10)
-material = ExtResource("15_u2ar8")
-
-[node name="Roof" type="CSGBox3D" parent="Level/Pavilion" unique_id=1948888886]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -3)
-use_collision = true
-size = Vector3(14.6, 0.3, 10.6)
-material = ExtResource("14_cuotj")
-
-[node name="AccentStrip" type="CSGBox3D" parent="Level/Pavilion" unique_id=1407369048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -7.82)
-size = Vector3(13, 0.12, 0.06)
-material = ExtResource("16_0kuky")
-
-[node name="BenchLeft" type="CSGBox3D" parent="Level/Pavilion" unique_id=45521366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.325, -6)
-use_collision = true
-size = Vector3(2.4, 0.45, 0.6)
-material = ExtResource("17_akoxy")
-
-[node name="BenchRight" type="CSGBox3D" parent="Level/Pavilion" unique_id=2021757999]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.325, -6)
-use_collision = true
-size = Vector3(2.4, 0.45, 0.6)
-material = ExtResource("17_akoxy")
-
-[node name="ColumnA" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=1561627768]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 2.1, 1.8)
-use_collision = true
-radius = 0.2
-height = 4.0
-sides = 16
-material = ExtResource("18_syumg")
-
-[node name="ColumnB" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=809518833]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.1, 1.8)
-use_collision = true
-radius = 0.2
-height = 4.0
-sides = 16
-material = ExtResource("18_syumg")
-
-[node name="ColumnC" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=336767076]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.1, 1.8)
-use_collision = true
-radius = 0.2
-height = 4.0
-sides = 16
-material = ExtResource("18_syumg")
-
-[node name="ColumnD" type="CSGCylinder3D" parent="Level/Pavilion" unique_id=1077010650]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 2.1, 1.8)
-use_collision = true
-radius = 0.2
-height = 4.0
-sides = 16
-material = ExtResource("18_syumg")
-
-[node name="Lookout" type="Node3D" parent="Level" unique_id=875090113]
-
-[node name="Platform" type="CSGBox3D" parent="Level/Lookout" unique_id=1898694288]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.7, 3)
-use_collision = true
-size = Vector3(4, 1.2, 4)
-material = ExtResource("17_akoxy")
-
-[node name="Ramp" type="CSGBox3D" parent="Level/Lookout" unique_id=1478154005]
-transform = Transform3D(1, 0, 0, 0, 0.98061466, -0.19594614, 0, 0.19594614, 0.98061466, 11, 0.6, 8)
-use_collision = true
-size = Vector3(3, 0.2, 6.12)
-material = ExtResource("13_ax3ho")
+[node name="ExteriorLevel" parent="." unique_id=791468957 instance=ExtResource("12_exterior")]
 
 [node name="Visitor" parent="." unique_id=1896449229 instance=ExtResource("19_06i42")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 10)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
 
 [node name="TouchControls" parent="." unique_id=711961466 instance=ExtResource("20_r02hc")]
 

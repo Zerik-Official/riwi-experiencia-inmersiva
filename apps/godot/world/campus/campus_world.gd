@@ -1,4 +1,4 @@
-## Prototype level used to validate visitor movement, touch controls and lighting before the campus models.
+## Main level: the streets around the RIWI Barranquilla campus with the visitor, touch controls and progress sync.
 extends Node3D
 
 @onready var _visitor: Visitor = $Visitor
