@@ -3,6 +3,9 @@
 class_name VisitorProgress
 extends RefCounted
 
+## Room identifier used while the visitor is not inside any room.
+const NO_ROOM: String = ""
+
 const _REQUIRED_NUMERIC_KEYS: PackedStringArray = [
 	"position_x", "position_y", "position_z", "rotation_r", "last_activity_at"
 ]
