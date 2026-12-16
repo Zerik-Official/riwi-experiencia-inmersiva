@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes the Web export preset (export_presets.cfg is git-ignored) and exports a
-# release build. Threads are disabled so the build runs on hosts without
-# cross-origin isolation headers, such as GitHub Pages.
+# release build without the godot_ai editor addon. Threads are disabled so the build
+# runs on hosts without cross-origin isolation headers, such as GitHub Pages.
 set -euo pipefail
 
 : "${GODOT:?GODOT must point to the Godot executable}"
@@ -19,7 +19,7 @@ platform="Web"
 runnable=true
 export_filter="all_resources"
 include_filter=""
-exclude_filter=""
+exclude_filter="addons/godot_ai/*"
 export_path=""
 
 [preset.0.options]
