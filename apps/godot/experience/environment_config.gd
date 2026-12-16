@@ -5,6 +5,7 @@ extends RefCounted
 
 const DEFAULT_PATH: String = "res://.env"
 const BACKEND_URL_KEY: String = "RIWI_BACKEND_URL"
+const BACKEND_URL_SETTING: String = "riwi/backend_url"
 
 var _values: Dictionary[String, String] = {}
 
@@ -20,6 +21,17 @@ static func load_file(path: String = DEFAULT_PATH) -> EnvironmentConfig:
 	while not file.eof_reached():
 		config._parse_line(file.get_line())
 	return config
+
+
+## Returns the backend WebSocket URL, or an empty string when none is configured.
+## A [code].env[/code] file at [param path] wins, which is how local development is configured. Exported builds do
+## not ship that hidden file, so they fall back to the [code]riwi/backend_url[/code] project setting that the
+## export workflow writes from the build environment.
+static func resolve_backend_url(path: String = DEFAULT_PATH) -> String:
+	var from_file: String = load_file(path).get_value(BACKEND_URL_KEY)
+	if not from_file.is_empty():
+		return from_file
+	return str(ProjectSettings.get_setting(BACKEND_URL_SETTING, ""))
 
 
 ## Returns the value of [param key], or [param fallback] when it is not defined.
