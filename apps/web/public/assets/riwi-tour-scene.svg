@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 320" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ae81fa"/>
+      <stop offset=".64" stop-color="#f4d5ff"/>
+      <stop offset="1" stop-color="#e1d4fc"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff1ff"/>
+      <stop offset="1" stop-color="#ffdcff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#6d3dc8"/>
+      <stop offset="1" stop-color="#b18df4"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#b599ec" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#e1d4fc"/>
+    </linearGradient>
+    <radialGradient id="floorLight">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#ffeaff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="windows" width="27" height="27" patternUnits="userSpaceOnUse">
+      <path d="M0 27V0h27" fill="none" stroke="#e0c5fc" stroke-opacity=".63"/>
+      <path d="M4 4h17v17H4z" fill="#cbacfa" fill-opacity=".24"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1160v320H0z"/>
+  <ellipse cx="579" cy="154" rx="347" ry="149" fill="url(#sun)"/>
+  <path fill="#a279df" opacity=".55" d="M473 253v-54l48-16 31 14v56zm155 0v-45l52-27 31 8v64zm82 0V172l50-21 39 11v91z"/>
+  <g transform="translate(17 139) skewY(-29)">
+    <path fill="#8d68d7" d="M0 0h195v236H0z"/>
+    <path fill="url(#windows)" d="M0 10h195v171H0z"/>
+    <path fill="#b08bf1" d="M0 4h195v11H0zm0 87h195v8H0zm0 67h195v8H0z"/>
+  </g>
+  <g transform="translate(212 31) skewY(24)">
+    <path fill="url(#glass)" d="M0 0h286v219H0z"/>
+    <path fill="url(#windows)" d="M0 13h286v179H0z"/>
+    <path fill="#7844cd" d="M0 0h286v13H0zm0 82h286v8H0zm0 74h286v8H0z"/>
+    <path fill="#a980ef" d="M15 115h122v6H15zm143 30h127v5H158z"/>
+  </g>
+  <g transform="translate(794 126) skewY(-20)">
+    <path fill="url(#glass)" d="M0 0h366v253H0z"/>
+    <path fill="url(#windows)" d="M0 12h366v193H0z"/>
+    <path fill="#7340ca" d="M0 38h366v45H0zm0 107h366v8H0z"/>
+    <path fill="#d1adfd" opacity=".7" d="M0 0h366v5H0zm0 107h366v5H0z"/>
+  </g>
+  <path fill="url(#floor)" d="M0 253c178 11 303-3 436-1h278c145 2 282 10 446-4v72H0z"/>
+  <ellipse cx="581" cy="297" rx="320" ry="53" fill="url(#floorLight)"/>
+  <path d="M20 320q536-116 1120 0" fill="none" stroke="#fdeaff" stroke-opacity=".8" stroke-width="2.5"/>
+  <path d="M335 320q240-55 493 0" fill="none" stroke="#f8f3ff" stroke-opacity=".56" stroke-width="2"/>
+</svg>

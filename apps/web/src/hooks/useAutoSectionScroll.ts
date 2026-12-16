@@ -1,178 +1,180 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface UseAutoSectionScrollOptions {
-  /** Desactiva la interceptación (p. ej. GodotViewer o ConsentModal abiertos). */
+  /** Suspends section navigation while an overlay is open. */
   disabled?: boolean;
-  /** Altura del header fijo que se descuenta del offsetTop de cada sección. */
-  headerOffset?: number;
 }
 
-const COOLDOWN_MS = 750;
-const WHEEL_THRESHOLD = 22;
+const SECTION_EDGE_TOLERANCE = 1;
+const WHEEL_GESTURE_GAP_MS = 180;
+const WHEEL_TRANSITION_DISTANCE = 20;
 
-/**
- * Controla la transición automática entre las secciones en escritorio (>= 768px)
- * sin CSS scroll-snap; en móvil (< 768px) deja el scroll táctil libre.
- */
+function scrollToPosition(top: number) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'instant' : 'smooth' });
+}
+
+/** Frames sections on desktop wheel gestures and tracks native and explicit navigation. */
 export function useAutoSectionScroll(
   sectionIds: readonly string[],
-  { disabled = false, headerOffset = 64 }: UseAutoSectionScrollOptions = {},
+  { disabled = false }: UseAutoSectionScrollOptions = {},
 ) {
   const [activeSection, setActiveSection] = useState(0);
-  const activeIndexRef = useRef(0);
-  const isAnimatingRef = useRef(false);
-  const cooldownRef = useRef(0);
   const disabledRef = useRef(disabled);
-  const idsRef = useRef(sectionIds);
-  const offsetRef = useRef(headerOffset);
 
   useEffect(() => {
     disabledRef.current = disabled;
   }, [disabled]);
 
-  useEffect(() => {
-    idsRef.current = sectionIds;
-  }, [sectionIds]);
-
-  useEffect(() => {
-    offsetRef.current = headerOffset;
-  }, [headerOffset]);
-
-  const shouldIgnoreTarget = (target: EventTarget | null): boolean => {
-    const el = target as Element | null;
-    if (!el) return false;
-
-    const htmlEl = el as HTMLElement;
-    if (htmlEl.tagName) {
-      const tag = htmlEl.tagName.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || htmlEl.isContentEditable) {
-        return true;
-      }
-    }
-
-    // Ignorar eventos dentro del chat de IA (RiwiAiAssistant) o el carrusel de aliados
-    if (el.closest?.('[data-riwi-assistant]') || el.closest?.('[role="region"]')) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const scrollToIndex = useCallback((index: number) => {
-    const id = idsRef.current[index];
-    if (!id) return;
-    const targetElement = document.getElementById(id);
-    if (!targetElement) return;
-
-    if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
-
-    const targetTop = Math.max(0, targetElement.offsetTop - offsetRef.current);
-
-    isAnimatingRef.current = true;
-    window.scrollTo({ top: targetTop, behavior: 'smooth' });
-
-    activeIndexRef.current = index;
-    setActiveSection(index);
-
-    cooldownRef.current = window.setTimeout(() => {
-      isAnimatingRef.current = false;
-      cooldownRef.current = 0;
-    }, COOLDOWN_MS);
+  const scrollToSection = useCallback((id: string) => {
+    if (disabledRef.current) return;
+    const section = document.getElementById(id);
+    if (section) scrollToPosition(window.scrollY + section.getBoundingClientRect().top);
   }, []);
 
-  const scrollToSection = useCallback(
-    (id: string) => {
-      const idx = idsRef.current.indexOf(id);
-      if (idx !== -1) {
-        scrollToIndex(idx);
+  useEffect(() => {
+    const desktopWheel = window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
+    let lastWheelTime = -Infinity;
+    let gestureDistance = 0;
+    let consumedGesture = false;
+    let traversedSection = false;
+    let automaticScroll = false;
+    let automaticDirection = 0;
+    let scrollEndTimer = 0;
+
+    const syncActive = () => {
+      let active = 0;
+      sectionIds.forEach((id, index) => {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= SECTION_EDGE_TOLERANCE) {
+          active = index;
+        }
+      });
+      setActiveSection(active);
+    };
+
+    const alignAtScrollEnd = () => {
+      automaticScroll = false;
+      if (!desktopWheel.matches || disabledRef.current) return;
+
+      const viewportHeight = document.documentElement.clientHeight;
+      const sections = [...sectionIds, 'footer'].flatMap((id) => {
+        const element = document.getElementById(id);
+        return element ? [element.getBoundingClientRect()] : [];
+      });
+      const current = sections.find((section) => section.top <= SECTION_EDGE_TOLERANCE && section.bottom > SECTION_EDGE_TOLERANCE);
+      if (!current) return;
+
+      const currentEnd = Math.max(current.top, current.bottom - viewportHeight);
+      if (currentEnd >= -SECTION_EDGE_TOLERANCE) return;
+
+      const next = sections.find((section) => section.top > SECTION_EDGE_TOLERANCE);
+      if (!next) return;
+      const adjustment = Math.abs(currentEnd) <= next.top ? currentEnd : next.top;
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.matches(':focus-visible')) {
+        const bounds = focused.getBoundingClientRect();
+        if (bounds.top - adjustment < 80 || bounds.bottom - adjustment > viewportHeight) return;
+      }
+
+      automaticScroll = true;
+      automaticDirection = Math.sign(adjustment);
+      scrollToPosition(window.scrollY + adjustment);
+    };
+
+    const supportsScrollEnd = 'onscrollend' in window;
+    const handleScroll = () => {
+      syncActive();
+      if (!supportsScrollEnd) {
+        window.clearTimeout(scrollEndTimer);
+        scrollEndTimer = window.setTimeout(alignAtScrollEnd, WHEEL_GESTURE_GAP_MS);
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      const target = event.target;
+      if (!desktopWheel.matches || disabledRef.current || event.defaultPrevented || !event.cancelable ||
+        event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+        (target instanceof Element && target.closest('[data-riwi-assistant], [aria-modal="true"], textarea, select, input'))) {
         return;
       }
-      const el = document.getElementById(id);
-      if (el) {
-        window.scrollTo({
-          top: Math.max(0, el.offsetTop - offsetRef.current),
-          behavior: 'smooth',
-        });
-      }
-    },
-    [scrollToIndex],
-  );
 
-  useEffect(() => {
-    const syncActive = () => {
-      if (isAnimatingRef.current) return;
-      const probe = window.scrollY + offsetRef.current + 64;
-      let next = 0;
-      idsRef.current.forEach((id, i) => {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= probe) next = i;
-      });
-      activeIndexRef.current = next;
-      setActiveSection(next);
-    };
-
-    const stepDirection = (forward: boolean): number | null => {
-      const ids = idsRef.current;
-      const lastIndex = ids.length - 1;
-      if (lastIndex < 0) return null;
-
-      const current = activeIndexRef.current;
-
-      // Si el usuario está desplazado más abajo de la última sección (p. ej. en el footer)
-      // y sube, regresamos suavemente a la última sección (#aliados) en lugar de saltarla.
-      if (!forward && current === lastIndex) {
-        const lastEl = document.getElementById(ids[lastIndex]);
-        if (lastEl) {
-          const lastTop = Math.max(0, lastEl.offsetTop - offsetRef.current);
-          if (window.scrollY > lastTop + 96) {
-            return lastIndex;
-          }
+      if (automaticScroll) {
+        if (Math.sign(event.deltaY) === automaticDirection) {
+          event.preventDefault();
+          return;
         }
+        automaticScroll = false;
+        window.scrollTo({ top: window.scrollY, behavior: 'instant' });
       }
 
-      const next = forward ? Math.min(current + 1, lastIndex) : Math.max(current - 1, 0);
-      return next === current ? null : next;
+      if (event.timeStamp - lastWheelTime > WHEEL_GESTURE_GAP_MS) {
+        gestureDistance = 0;
+        consumedGesture = false;
+        traversedSection = false;
+      }
+      lastWheelTime = event.timeStamp;
+      if (consumedGesture) {
+        event.preventDefault();
+        return;
+      }
+
+      const sections = [...sectionIds, 'footer'].flatMap((id) => {
+        const element = document.getElementById(id);
+        return element ? [element.getBoundingClientRect()] : [];
+      });
+      let position = sections.length - 1;
+      while (position >= 0 && sections[position].top > SECTION_EDGE_TOLERANCE) position--;
+      const current = sections[position];
+      if (!current) return;
+
+      const forward = event.deltaY > 0;
+      const viewportHeight = document.documentElement.clientHeight;
+      const distanceToEdge = forward ? current.bottom - viewportHeight : -current.top;
+      const wheelUnit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? viewportHeight
+        : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+      const wheelDistance = Math.abs(event.deltaY) * wheelUnit;
+
+      if (distanceToEdge > SECTION_EDGE_TOLERANCE) {
+        traversedSection = true;
+        if (wheelDistance >= distanceToEdge) {
+          event.preventDefault();
+          window.scrollTo({
+            top: window.scrollY + (forward ? distanceToEdge : -distanceToEdge),
+            behavior: 'instant',
+          });
+        }
+        return;
+      }
+
+      const next = sections[position + (forward ? 1 : -1)];
+      if (!next) return;
+
+      event.preventDefault();
+      if (traversedSection) return;
+      gestureDistance += wheelDistance;
+      if (gestureDistance < WHEEL_TRANSITION_DISTANCE) return;
+
+      consumedGesture = true;
+      const destination = forward ? next.top : Math.max(next.top, next.bottom - viewportHeight);
+      automaticScroll = true;
+      automaticDirection = Math.sign(destination);
+      scrollToPosition(window.scrollY + destination);
     };
 
-    const onWheel = (e: WheelEvent) => {
-      if (window.innerWidth < 768 || disabledRef.current) return;
-      if (shouldIgnoreTarget(e.target)) return;
-      if (Math.abs(e.deltaY) <= WHEEL_THRESHOLD) return;
-
-      const next = stepDirection(e.deltaY > 0);
-      if (next === null) return;
-
-      e.preventDefault();
-      if (isAnimatingRef.current) return;
-      scrollToIndex(next);
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (window.innerWidth < 768 || disabledRef.current) return;
-      if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return;
-      if (shouldIgnoreTarget(e.target)) return;
-
-      const forward = e.key === 'ArrowDown' || e.key === 'PageDown';
-      const next = stepDirection(forward);
-      if (next === null) return;
-
-      e.preventDefault();
-      if (isAnimatingRef.current) return;
-      scrollToIndex(next);
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', syncActive, { passive: true });
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    if (supportsScrollEnd) window.addEventListener('scrollend', alignAtScrollEnd);
+    window.addEventListener('resize', syncActive);
     syncActive();
-
     return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', syncActive);
-      if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('scroll', handleScroll);
+      if (supportsScrollEnd) window.removeEventListener('scrollend', alignAtScrollEnd);
+      window.clearTimeout(scrollEndTimer);
+      window.removeEventListener('resize', syncActive);
     };
-  }, [scrollToIndex]);
+  }, [sectionIds]);
 
   return { activeSection, scrollToSection };
 }

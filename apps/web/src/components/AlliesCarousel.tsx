@@ -5,42 +5,36 @@ interface Ally {
   src: string;
 }
 
-/**
- * Logos reales desde public/colaboradores (rutas públicas /colaboradores/...).
- * Los archivos *-fit.jpg son versiones recortadas (sin márgenes blancos) de los
- * originales, que se conservan intactos en la misma carpeta. Nota: el archivo
- * "23-Puerto-de-barranquilla..." contiene en realidad el logo de Ruta N Medellín
- * y "eeee.png" es un JPEG de MedellínJoven.com; el alt refleja la imagen real.
- */
+/** Existing partner logos, including cropped variants for consistent framing. */
 const ALLIES: Ally[] = [
   {
     name: 'Alcaldía de Barranquilla',
-    src: '/colaboradores/22-Alcaldia-de-barranquilla_Aliados-esrategicos_Riwi-fit.jpg',
+    src: 'colaboradores/22-Alcaldia-de-barranquilla_Aliados-esrategicos_Riwi-fit.jpg',
   },
   {
     name: 'Ruta N Medellín',
-    src: '/colaboradores/23-Puerto-de-barranquilla_Aliados-esrategicos_Riwi-fit.jpg',
+    src: 'colaboradores/23-Puerto-de-barranquilla_Aliados-esrategicos_Riwi-fit.jpg',
   },
   {
     name: 'Cámara de Comercio de Barranquilla',
-    src: '/colaboradores/26-Camara-de-comercio_Aliados-esrategicos_Riwi-fit.jpg',
+    src: 'colaboradores/26-Camara-de-comercio_Aliados-esrategicos_Riwi-fit.jpg',
   },
   {
     name: 'Medellín Joven',
-    src: '/colaboradores/eeee-fit.jpg',
+    src: 'colaboradores/eeee-fit.jpg',
   },
   {
     name: 'Top Latin Talent',
-    src: '/colaboradores/Top_Latin_Talent_logo_400px.png',
+    src: 'colaboradores/Top_Latin_Talent_logo_400px.png',
   },
 ];
 
-/** Veces que se repite el bloque base en el track (5 logos × 4 = 20 elementos). */
+/** Number of copies of the five-logo set in the track. */
 const REPEAT = 4;
-/** Velocidad de avance automático (px/segundo). */
+/** Automatic scroll speed in pixels per second. */
 const AUTO_SPEED = 40;
 
-/** Envolvente modular: mantiene `value` siempre dentro de [0, width). */
+/** Wrap a position into the width of one logo set. */
 function mod(value: number, width: number): number {
   if (width <= 0) return 0;
   return ((value % width) + width) % width;
@@ -51,14 +45,7 @@ interface AlliesCarouselProps {
   label?: string;
 }
 
-/**
- * Carrusel infinito interactivo (sin librerías):
- * - El track repite el bloque de 5 logos 4 veces y se desplaza con
- *   requestAnimationFrame aplicando un wrapping modular sobre el ancho
- *   de un bloque base, por lo que nunca se ven huecos en blanco.
- * - El usuario puede arrastrarlo libremente (mouse o dedo, Pointer Events,
- *   touch-action: pan-y) y al soltar retoma el avance automático.
- */
+/** Infinite logo track with pointer dragging and autoplay that pauses on hover. */
 export default function AlliesCarousel({ className = '', label }: AlliesCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const firstSetRef = useRef<HTMLDivElement>(null);
@@ -72,7 +59,6 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
   const [dragging, setDragging] = useState(false);
   const reducedMotionRef = useRef(false);
 
-  /* Medir el ancho exacto de un bloque base (5 logos + gaps) */
   useEffect(() => {
     const el = firstSetRef.current;
     if (!el) return;
@@ -89,7 +75,6 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
     };
   }, []);
 
-  /* Bucle de avance automático (requestAnimationFrame) */
   useEffect(() => {
     reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
@@ -101,10 +86,8 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
 
       const paused = dragRef.current !== null || hoverRef.current || reducedMotionRef.current;
       const targetSpeed = paused ? 0 : AUTO_SPEED;
-      // Aceleración/desaceleración suave hacia la velocidad objetivo
       speedRef.current += (targetSpeed - speedRef.current) * 0.08;
 
-      // Mientras se arrastra, la posición la fija directamente el puntero
       if (dragRef.current === null && Math.abs(speedRef.current) > 0.01) {
         posRef.current = mod(posRef.current + (speedRef.current * dtMs) / 1000, widthRef.current);
       }
@@ -127,7 +110,7 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      /* el arrastre sigue funcionando sin captura explícita */
+      /* Dragging can continue without pointer capture. */
     }
   };
 
@@ -135,7 +118,6 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
     const drag = dragRef.current;
     if (!drag || e.pointerId !== drag.pointerId) return;
     const dx = e.clientX - drag.startX;
-    // Mover 1:1 con el puntero/dedo, en ambos sentidos, sin límites
     posRef.current = mod(drag.startPos - dx, widthRef.current);
     const track = trackRef.current;
     if (track) {
@@ -152,7 +134,6 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
     } catch {
       /* captura ya liberada */
     }
-    // El avance automático se reanuda suavemente desde la nueva posición
   };
 
   return (
@@ -186,21 +167,21 @@ export default function AlliesCarousel({ className = '', label }: AlliesCarousel
           <div
             key={copy}
             ref={copy === 0 ? firstSetRef : undefined}
-            className="flex shrink-0 items-center"
+            className="flex shrink-0 items-center py-3"
             aria-hidden={copy > 0}
           >
             {ALLIES.map((ally) => (
               <div
                 key={ally.name}
-                className="mx-7 flex h-14 shrink-0 items-center justify-center sm:mx-9"
+                className="group mx-2 flex h-20 w-40 shrink-0 items-center justify-center rounded-2xl bg-white px-3 py-2 shadow-[0_6px_18px_rgba(66,44,126,0.13)] ring-1 ring-[#6B5CE7]/10 sm:mx-3 sm:h-24 sm:w-52 sm:px-4 lg:h-28 lg:w-56"
                 title={ally.name}
               >
                 <img
-                  src={ally.src}
+                  src={`${import.meta.env.BASE_URL}${ally.src}`}
                   alt={copy === 0 ? ally.name : ''}
                   loading="lazy"
                   draggable={false}
-                  className="max-h-12 w-auto max-w-[160px] select-none object-contain opacity-70 grayscale transition duration-300 hover:scale-105 hover:opacity-100 hover:grayscale-0"
+                  className="h-full w-full select-none object-contain grayscale transition-[filter] duration-300 group-hover:grayscale-0 motion-reduce:transition-none"
                 />
               </div>
             ))}

@@ -1,101 +1,113 @@
-import {
-  ArrowRight,
-  Briefcase,
-  Building2,
-  Clock3,
-  Code2,
-  FolderGit2,
-  Languages,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, FlaskConical, Laptop, Settings, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import RevealSection from './RevealSection';
 import { ROOMS, UI, type RoomContent } from '../data/riwiContent';
-import type { Locale } from '../types/analytics';
+import type { Locale, RoomId } from '../types/analytics';
 
-const ICONS: Record<RoomContent['iconKey'], LucideIcon> = {
-  building: Building2,
-  code: Code2,
-  languages: Languages,
-  users: Users,
-  folder: FolderGit2,
-  briefcase: Briefcase,
-};
+interface SpacePreview {
+  artwork: string;
+  icon: LucideIcon;
+  roomId?: RoomId;
+  title: Record<Locale, string>;
+  description: Record<Locale, string>;
+}
 
-const CARD_ACCENTS: Record<RoomContent['id'], string> = {
-  fachada: 'from-[#6B5CE7]/15 via-[#F6F5FF] to-white',
-  'aula-desarrollo': 'from-[#6B5CE7]/20 via-[#EEECFF] to-white',
-  'aula-ingles': 'from-indigo-500/15 via-[#F6F5FF] to-white',
-  socioemocional: 'from-violet-500/15 via-[#F6F5FF] to-white',
-  'zona-proyectos': 'from-[#6B5CE7]/20 via-indigo-50 to-white',
-  cierre: 'from-[#131A38]/10 via-[#F6F5FF] to-white',
-};
+const SPACES: SpacePreview[] = [
+  {
+    artwork: 'building',
+    icon: Users,
+    roomId: 'fachada',
+    title: { es: 'Fachada y Recepción', en: 'Facade and Reception' },
+    description: {
+      es: 'Conoce la sede, su fachada y nuestro punto de bienvenida.',
+      en: 'Get to know the campus, its facade and our welcome desk.',
+    },
+  },
+  {
+    artwork: 'laptop',
+    icon: Laptop,
+    roomId: 'aula-desarrollo',
+    title: { es: 'Sala de Desarrollo', en: 'Development Room' },
+    description: {
+      es: 'El espacio donde programamos, aprendemos inglés y fortalecemos nuestras habilidades digitales.',
+      en: 'The space where we code, learn English and strengthen our digital skills.',
+    },
+  },
+  {
+    artwork: 'flask',
+    icon: FlaskConical,
+    title: { es: 'BeLabs', en: 'BeLabs' },
+    description: {
+      es: 'Nuestro laboratorio de innovación donde experimentamos, creamos y llevamos ideas a la práctica.',
+      en: 'Our innovation lab where we experiment, create and put ideas into practice.',
+    },
+  },
+  {
+    artwork: 'lounge',
+    icon: Users,
+    title: { es: 'Zonas Comunes', en: 'Common Areas' },
+    description: {
+      es: 'Espacios para compartir, descansar y conectar con la comunidad RIWI.',
+      en: 'Spaces to spend time together, take a break and connect with the RIWI community.',
+    },
+  },
+  {
+    artwork: 'clipboard',
+    icon: Settings,
+    title: { es: 'Administración', en: 'Administration' },
+    description: {
+      es: 'Conoce el área administrativa y el equipo que acompaña tu experiencia en la sede.',
+      en: 'Get to know the administrative area and the team supporting your campus experience.',
+    },
+  },
+];
 
 interface SpacePreviewGridProps {
   locale: Locale;
-  onSelectRoom: (room: RoomContent) => void;
+  onSelectRoom: (room: RoomContent | null) => void;
 }
 
-/** Grilla compacta de 6 salas en escritorio y carrusel horizontal en móvil. */
+/** Presents campus spaces that open the shared tour consent flow. */
 export default function SpacePreviewGrid({ locale, onSelectRoom }: SpacePreviewGridProps) {
-  const t = UI[locale];
+  const label = UI[locale].spacesCta;
+
   return (
-    <div className="flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0">
-      {ROOMS.map((room, i) => {
-        const Icon = ICONS[room.iconKey];
+    <div className="riwi-spaces-grid">
+      {SPACES.map(({ artwork, icon: Icon, roomId, title, description }, index) => {
+        const headingId = `space-title-${artwork}`;
+        const buttonId = `space-visit-${artwork}`;
+
         return (
-          <RevealSection
-            key={room.id}
-            delay={i * 70}
-            className="w-[265px] shrink-0 snap-start sm:w-[295px] md:w-auto"
-          >
-            <button
-              type="button"
-              onClick={() => onSelectRoom(room)}
-              className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#6B5CE7]/50 hover:shadow-md"
-            >
-              {/* Encabezado visual compacto de la sala */}
-              <div
-                className={`flex items-center justify-between border-b border-slate-100 bg-gradient-to-r ${CARD_ACCENTS[room.id]} px-4 py-3`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#6B5CE7] shadow-xs transition group-hover:bg-[#6B5CE7] group-hover:text-white">
-                    <Icon strokeWidth={1.5} className="h-5 w-5" />
-                  </span>
-                  <span className="font-mono text-xs font-bold tracking-wider text-[#6B5CE7]">
-                    {room.step}
-                  </span>
-                </div>
-
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#475569]">
-                  <Clock3 strokeWidth={1.5} className="h-3 w-3 text-[#6B5CE7]" />
-                  {room.duration}
-                </span>
-              </div>
-
-              {/* Contenido de la sala */}
-              <div className="flex flex-1 flex-col justify-between p-4">
+          <RevealSection key={artwork} className="riwi-space-tile" delay={index * 55}>
+            <article className={`riwi-room-card riwi-room-card-${artwork}`} aria-labelledby={headingId}>
+              <header className="riwi-room-heading">
+                <span className="riwi-room-icon" aria-hidden="true"><Icon /></span>
                 <div>
-                  <h3 className="text-[15px] font-bold leading-snug text-[#131A38] md:text-[16px]">
-                    {room.title[locale]}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#475569] md:text-[13px]">
-                    {room.description[locale]}
-                  </p>
+                  <span className="riwi-room-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <h3 id={headingId} translate={artwork === 'flask' ? 'no' : undefined}>{title[locale]}</h3>
                 </div>
-
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#6B5CE7]" aria-hidden="true" />
-                    {room.highlight[locale]}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#6B5CE7] transition group-hover:translate-x-0.5">
-                    {t.spacesCta}
-                    <ArrowRight strokeWidth={1.5} className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </div>
-            </button>
+              </header>
+              <p>{description[locale]}</p>
+              <button
+                id={buttonId}
+                type="button"
+                className="riwi-room-visit"
+                aria-labelledby={`${buttonId} ${headingId}`}
+                onClick={() => onSelectRoom(ROOMS.find((room) => room.id === roomId) ?? null)}
+              >
+                {label}
+                <ArrowRight aria-hidden="true" />
+              </button>
+              <img
+                className="riwi-room-art"
+                src={`${import.meta.env.BASE_URL}assets/spaces/${artwork}.png`}
+                alt=""
+                width={512}
+                height={512}
+                loading="lazy"
+                decoding="async"
+              />
+            </article>
           </RevealSection>
         );
       })}

@@ -328,7 +328,7 @@ export default function RiwiAiAssistant({
               placeholder={
                 locale === 'es' ? 'Pregúntale al Zorro de RIWI…' : 'Ask RIWI Fox…'
               }
-              className="h-9 flex-1 rounded-full border border-slate-200 bg-[#F8FAFC] px-3.5 text-[13px] text-[#131A38] outline-none transition placeholder:text-slate-400 focus:border-[#6B5CE7] focus:bg-white"
+              className="h-9 flex-1 rounded-full border border-slate-200 bg-[#F8FAFC] px-3.5 text-[13px] text-[#131A38] outline-none transition placeholder:text-slate-400 focus:border-[#6B5CE7] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B5CE7]"
             />
             <button
               type="submit"

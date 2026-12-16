@@ -12,7 +12,7 @@ interface NavbarProps {
   onNavigate: (id: string) => void;
 }
 
-/** Header fijo de 80px: el stepper descuenta esta altura al calcular el destino. */
+/** Section navigation reserves 80px for the fixed header. */
 export default function Navbar({
   locale,
   onLocaleChange,
@@ -27,20 +27,20 @@ export default function Navbar({
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 h-20 w-full bg-white shadow-[0_1px_0_0_rgba(226,232,240,0.9)]">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-8 px-6 lg:px-10">
+    <header className="riwi-navbar fixed inset-x-0 top-0 z-40 h-20 w-full">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 lg:px-6">
         <a
           href="#inicio"
           onClick={(e) => navigate(e, 'inicio')}
           aria-label="RIWI — Inicio"
           className="shrink-0"
         >
-          <RiwiLogo size={28} />
+          <RiwiLogo variant="white" size={28} />
         </a>
 
         <nav
           aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}
-          className="hidden items-center gap-8 lg:flex xl:gap-10"
+          className="hidden items-center gap-8 lg:flex xl:gap-5"
         >
           {[
             { id: 'pilares', label: t.navWhat },
@@ -52,7 +52,7 @@ export default function Navbar({
               key={item.id}
               href={`#${item.id}`}
               onClick={(e) => navigate(e, item.id)}
-              className="whitespace-nowrap text-sm font-medium text-[#131A38] transition-colors hover:text-[#6B5CE7]"
+              className="whitespace-nowrap text-sm font-medium text-white transition-colors hover:text-white"
             >
               {item.label}
             </a>
@@ -60,11 +60,11 @@ export default function Navbar({
         </nav>
 
         <div className="flex shrink-0 items-center gap-3 sm:gap-4 lg:gap-6 xl:gap-8">
-          <div className="hidden items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#475569] xl:flex">
-            <MapPin className="w-4 h-4 text-[#6B5CE7] shrink-0" strokeWidth={1.75} />
+          <div className="hidden items-center gap-1.5 whitespace-nowrap text-xs font-medium text-violet-100 xl:flex">
+            <MapPin className="w-4 h-4 text-violet-200 shrink-0" strokeWidth={1.75} />
             <span>{OFFICIAL.approaText}</span>
           </div>
-          <span className="hidden h-4 w-px bg-slate-200 xl:block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-white/25 xl:block" aria-hidden="true" />
 
           <div
             role="group"
@@ -84,8 +84,8 @@ export default function Navbar({
                   aria-pressed={locale === code}
                   className={`uppercase transition-colors ${
                     locale === code
-                      ? 'font-bold text-[#6B5CE7]'
-                      : 'font-medium text-[#475569] hover:text-[#131A38]'
+                      ? 'font-bold text-violet-200'
+                      : 'font-medium text-violet-100 hover:text-white'
                   }`}
                 >
                   {code}
@@ -93,12 +93,12 @@ export default function Navbar({
               </Fragment>
             ))}
           </div>
-          <span className="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-white/25 sm:block" aria-hidden="true" />
 
           <Link
             to="/admin"
             aria-label={t.navAdmin}
-            className="hidden whitespace-nowrap text-xs font-medium text-[#475569] transition-colors hover:text-[#6B5CE7] sm:inline sm:text-sm"
+            className="hidden whitespace-nowrap text-xs font-medium text-violet-100 transition-colors hover:text-white sm:inline sm:text-sm"
           >
             {t.navAdmin}
           </Link>

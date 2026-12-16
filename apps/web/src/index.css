@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens exactos extraídos de figma/src/index.css (diseño Figma Make) */
+/* Base institucional RIWI y superficies de la experiencia pública. */
 @theme {
   --color-ink: #1d2125;
   --color-riwi: #6b5cff;
@@ -12,6 +12,11 @@
   --color-paper: #f8f9fa;
   --color-line: #dee2e6;
   --color-fmuted: #697077;
+  --color-riwi-ink: #131a38;
+  --color-riwi-night: #211a61;
+  --color-riwi-indigo: #3b32a0;
+  --color-riwi-coral: #ff9a83;
+  --color-riwi-mist: #f5f3ff;
   --font-sans: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -113,4 +118,768 @@ html {
 .animate-orbit-slow {
   animation: orbitSlow 38s linear infinite;
   will-change: transform;
+}
+
+/* Ritmo visual: las capas decorativas no alteran el layout ni reciben eventos. */
+.riwi-navbar {
+  inset: 8px 0 auto;
+  margin-inline: auto;
+  width: min(calc(100% - 24px), 1320px);
+  height: 64px;
+  border: 1px solid rgb(194 159 255 / 45%);
+  border-radius: 17px;
+  background: linear-gradient(110deg, rgb(50 30 109 / 95%), rgb(67 38 139 / 92%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 8px 30px rgb(20 8 62 / 18%);
+  backdrop-filter: blur(16px);
+}
+
+.riwi-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 42% 58% at 78% 53%, rgba(159, 142, 255, 0.38), transparent 72%),
+    radial-gradient(ellipse 35% 55% at 4% 8%, rgba(112, 96, 237, 0.38), transparent 76%),
+    linear-gradient(132deg, #211a61 0%, #3b32a0 53%, #2b237d 100%);
+}
+
+.riwi-hero::after {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 88px;
+  background: linear-gradient(to bottom, transparent, rgba(16, 15, 67, 0.2));
+  content: "";
+  pointer-events: none;
+}
+
+.riwi-hero-pattern {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.riwi-hero-pattern span {
+  position: absolute;
+  display: block;
+  width: clamp(190px, 27vw, 390px);
+  height: clamp(62px, 8vw, 120px);
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(180, 169, 255, 0.12), rgba(233, 228, 255, 0.035));
+  transform: rotate(-43deg);
+}
+
+.riwi-hero-pattern span:nth-child(1) { left: -9%; top: 13%; }
+.riwi-hero-pattern span:nth-child(2) { left: 15%; top: -15%; }
+.riwi-hero-pattern span:nth-child(3) { right: 14%; top: -11%; }
+.riwi-hero-pattern span:nth-child(4) { right: -9%; top: 22%; }
+.riwi-hero-pattern span:nth-child(5) { left: 31%; bottom: -17%; }
+
+.riwi-hero-glow {
+  position: absolute;
+  inset: 8% 0 4%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(202, 192, 255, 0.44), rgba(112, 99, 223, 0.12) 49%, transparent 72%);
+  pointer-events: none;
+}
+
+.riwi-hero-orbit circle {
+  stroke: #ded8ff;
+}
+
+.riwi-hero-badge {
+  border-color: rgba(255, 255, 255, 0.8);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(238, 236, 255, 0.9));
+  box-shadow: 0 13px 30px -12px rgba(11, 10, 53, 0.5), inset 0 1px 0 #fff;
+}
+
+.riwi-primary-hero {
+  background: var(--color-riwi-coral);
+  color: var(--color-riwi-ink);
+  box-shadow: 0 14px 32px -16px rgba(255, 154, 131, 0.7);
+}
+.riwi-primary-hero:hover { background: #ffae99; transform: translateY(-2px); }
+
+.riwi-secondary-hero {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+.riwi-secondary-hero:hover { border-color: rgba(255, 255, 255, 0.86); background: rgba(255, 255, 255, 0.18); }
+
+.riwi-public-main {
+  --riwi-card-radius: clamp(1.35rem, 2.3vw, 2.45rem);
+  --riwi-card-padding: clamp(1rem, 1.55vw, 1.75rem);
+  --riwi-card-shadow: 0 6px 18px rgb(69 32 136 / 20%);
+  --riwi-card-hover-shadow: 0 12px 24px rgb(69 32 136 / 28%);
+}
+
+.riwi-section-tour {
+  --tour-ink: #131a38;
+  --tour-accent: #6134d8;
+  --tour-surface: #f6f1ff;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: clamp(5.5rem, 8vw, 9rem) clamp(2.75rem, 4vw, 4.5rem);
+  background: #171043 url('/assets/tercer-background.png') center / cover no-repeat;
+  color: #faf7ff;
+}
+
+.riwi-tour-badge {
+  border: 1px solid #c6aaff55;
+  background: rgb(111 67 187 / 36%);
+  box-shadow: inset 0 1px 9px rgb(193 142 255 / 18%);
+  font-size: clamp(.8rem, 1.1vw, 1.125rem);
+}
+
+.riwi-tour-title {
+  font-size: clamp(2rem, 3.8vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.riwi-tour-title em {
+  color: #b590ff;
+}
+
+.riwi-tour-description {
+  color: #f2eaff;
+  font-size: clamp(.875rem, 1.35vw, 1.5rem);
+  text-wrap: balance;
+}
+
+.riwi-tour-frame {
+  width: 100%;
+  max-width: min(73rem, 76vw);
+  margin-top: clamp(1.5rem, 2.6vw, 3rem);
+  overflow: hidden;
+  border: 1px solid #e9daff;
+  border-radius: clamp(1.35rem, 2.2vw, 2.25rem);
+  background: var(--tour-surface);
+  color: var(--tour-ink);
+  box-shadow: 0 25px 65px rgb(10 5 39 / 48%), 0 0 52px rgb(143 93 255 / 30%);
+}
+
+.riwi-tour-chrome {
+  border-bottom: 1px solid #e9daff;
+  background: linear-gradient(100deg, #f5eeff, #fff, #ede3fa);
+}
+
+.riwi-tour-dots span {
+  width: clamp(.4rem, .75vw, .8rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #7138f4;
+}
+
+.riwi-tour-engine, .riwi-tour-preview-icon {
+  background: #eee2ff;
+  color: var(--tour-accent);
+}
+
+.riwi-tour-stage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3.55;
+  min-height: 15rem;
+  isolation: isolate;
+  place-items: end center;
+  background: #e1ceff url('/assets/riwi-tour-scene.svg') center / cover no-repeat;
+}
+
+.riwi-tour-mascot {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  width: auto;
+  max-width: 90%;
+  height: 94%;
+  object-fit: contain;
+}
+
+.riwi-tour-button {
+  position: absolute;
+  z-index: 1;
+  top: 63%;
+  transform: translateY(-50%);
+  box-shadow:
+    inset 0 0 0 1px #e9ceff80,
+    0 0 22px rgb(187 92 255 / 62%),
+    0 8px 18px rgb(75 34 164 / 31%);
+}
+
+.riwi-tour-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.riwi-tour-details {
+  padding: 0 clamp(.625rem, 1.15vw, 1.25rem) clamp(.625rem, 1.15vw, 1.25rem);
+  background: linear-gradient(180deg, #ded1fa, #eee7fc);
+}
+
+.riwi-tour-footer {
+  width: 100%;
+  padding: clamp(.55rem, .7vw, .8rem);
+  border: 1px solid #fff;
+  border-radius: clamp(.9rem, 1.4vw, 1.5rem);
+  background: rgb(250 247 255 / 94%);
+  box-shadow: 0 6px 18px rgb(88 43 161 / 12%);
+}
+
+.riwi-tour-key {
+  border: 1px solid #fff;
+  background: #fdfbff;
+  box-shadow: 0 2px 8px rgb(105 58 181 / 18%);
+}
+
+@media (min-width: 1280px) {
+  .riwi-tour-frame { max-width: min(73rem, 66vw); }
+
+  .riwi-tour-title em {
+    position: relative;
+  }
+
+  .riwi-tour-title em::after {
+    position: absolute;
+    right: .12em;
+    bottom: -.15em;
+    width: 34%;
+    height: .15em;
+    background: linear-gradient(90deg, #7d3aef, #bf5dff 55%, #7c3bfb);
+    clip-path: polygon(0 80%, 23% 25%, 43% 10%, 71% 30%, 100% 0, 89% 63%, 71% 86%, 43% 60%, 23% 62%);
+    content: '';
+  }
+}
+
+@media (max-width: 767px) {
+  .riwi-section-tour { background-size: auto 100%; }
+  .riwi-tour-frame { max-width: 32rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riwi-tour-button { transition: none; }
+}
+
+.riwi-section-spaces {
+  --space-ink: #130c2e;
+  --space-accent: #630bd5;
+  --space-button: #451493;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: clamp(5.5rem, 7vw, 7rem) clamp(1rem, 6vw, 7.5rem) clamp(2.25rem, 4vw, 4.75rem);
+  background: #ad87ed url('/assets/Ondas-luminosas-sobre-degradado-púrpura.png') center / cover no-repeat;
+  color: var(--space-ink);
+}
+
+.riwi-spaces-content { max-width: 98rem; }
+
+.riwi-spaces-header {
+  margin-bottom: clamp(1.3rem, 2.2vw, 2.25rem);
+  text-align: center;
+}
+
+.riwi-spaces-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .4em 1.1em;
+  border: 2px solid #ddafff;
+  border-radius: 999px;
+  background: #370d7f;
+  color: #fff;
+  font-size: clamp(.8rem, 1.33vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: .035em;
+}
+
+.riwi-spaces-kicker svg { width: 1em; height: 1em; }
+
+.riwi-spaces-header h2 {
+  margin-top: .1em;
+  color: #fff;
+  font-size: clamp(1.95rem, 3.5vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.riwi-spaces-header h2 span { color: #d5baff; }
+
+.riwi-spaces-header h2::after {
+  content: '';
+  display: block;
+  width: 3.65rem;
+  height: 4px;
+  margin: .25em auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6909e7, #c27aff);
+  box-shadow: 0 0 14px #dabbff;
+}
+
+.riwi-spaces-header p {
+  max-width: 61rem;
+  color: #fff;
+  margin: clamp(.7rem, 1.1vw, 1.1rem) auto 0;
+  font-size: clamp(.93rem, 1.35vw, 1.45rem);
+  line-height: 1.4;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.riwi-spaces-grid {
+  --space-gap: clamp(.65rem, .85vw, .95rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-gap);
+}
+
+.riwi-space-tile {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.riwi-room-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 13rem;
+  height: 100%;
+  padding: var(--riwi-card-padding) clamp(.95rem, 2vw, 2.2rem);
+  border: 3px solid #f9f4ff;
+  border-radius: var(--riwi-card-radius);
+  background:
+    radial-gradient(ellipse at 100% 86%, #b784ff 0%, #d7befa 24%, transparent 54%),
+    linear-gradient(120deg, #f8f3ff, #f0e8fa);
+  box-shadow: var(--riwi-card-shadow), inset 0 0 0 1px #dfcdf4;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.riwi-room-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(.48rem, .8vw, .8rem);
+  max-width: 68%;
+}
+
+.riwi-room-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(2.45rem, 5.05vw, 5.35rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e9dcfc;
+  color: var(--space-accent);
+}
+
+.riwi-room-icon svg { width: 57%; height: auto; }
+
+.riwi-room-number {
+  display: block;
+  color: var(--space-accent);
+  font-size: clamp(.94rem, 1.52vw, 1.65rem);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.riwi-room-heading h3 {
+  margin-top: .18em;
+  font-size: clamp(1.07rem, 1.8vw, 1.95rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.riwi-room-card p {
+  width: 68%;
+  margin-block: .45rem .9rem;
+  font-size: clamp(.87rem, 1.15vw, 1.2rem);
+  font-weight: 550;
+  line-height: 1.27;
+}
+
+.riwi-room-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 44px;
+  margin-top: auto;
+  padding: .35em 1.3em;
+  border-radius: 999px;
+  background: var(--space-button);
+  color: #fff;
+  cursor: pointer;
+  font-size: clamp(.9rem, 1.22vw, 1.35rem);
+  font-weight: 800;
+  touch-action: manipulation;
+  transition: background-color 180ms ease;
+}
+
+.riwi-room-visit::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.riwi-room-visit svg {
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 180ms ease;
+}
+
+.riwi-room-visit:hover { background: #5a1cba; }
+.riwi-room-visit:hover svg { transform: translateX(.18em); }
+
+.riwi-room-visit:focus-visible {
+  outline: 3px solid #7429dd;
+  outline-offset: 3px;
+}
+
+.riwi-room-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 41%;
+  height: 91%;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+  transition: transform 220ms ease;
+}
+
+@media (min-width: 40rem) {
+  .riwi-space-tile { flex-basis: calc((100% - var(--space-gap)) / 2); }
+}
+
+@media (min-width: 64rem) {
+  .riwi-space-tile { flex-basis: calc((100% - 2 * var(--space-gap)) / 3); }
+  .riwi-space-tile:nth-child(n + 4) { flex-basis: 44%; }
+  .riwi-room-card { min-height: clamp(13rem, 15.9vw, 17.5rem); }
+  .riwi-space-tile:nth-child(n + 4) .riwi-room-card { min-height: clamp(12rem, 14.7vw, 16.5rem); }
+}
+
+@media (hover: hover) {
+  .riwi-room-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--riwi-card-hover-shadow), 0 0 16px #b67dff72, inset 0 0 0 1px #dfcdf4;
+  }
+
+  .riwi-room-card:hover .riwi-room-art { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riwi-room-card, .riwi-room-art, .riwi-room-visit, .riwi-room-visit svg { transition: none; }
+  .riwi-room-card:hover, .riwi-room-card:hover .riwi-room-art, .riwi-room-visit:hover svg { transform: none; }
+}
+
+.riwi-section-allies {
+  --allies-ink: #140d33;
+  --allies-accent: #5515bf;
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  padding: clamp(4.5rem, 7vw, 7rem) clamp(1rem, 6vw, 7.5rem);
+  background: #f1e5fb url('/assets/Fondo-abstracto-lavanda-con-ondas-moradas-y-puntos.png') center / cover no-repeat;
+  color: var(--allies-ink);
+}
+
+.riwi-allies-heading {
+  text-align: center;
+}
+
+.riwi-allies-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .45em 1.15em;
+  border-radius: 999px;
+  background: #4b0dae;
+  color: #fff;
+  font-size: clamp(.8rem, 1.45vw, 1.38rem);
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.riwi-allies-kicker svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.riwi-allies-heading h2 {
+  margin-top: .2em;
+  font-size: clamp(2rem, 4.3vw, 4.75rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.riwi-allies-accent {
+  color: var(--allies-accent);
+}
+
+.riwi-allies-heading h2::after {
+  display: block;
+  width: clamp(3rem, 4.75vw, 5.25rem);
+  height: 4px;
+  margin: .25em auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #974bf1, var(--allies-accent));
+  content: '';
+}
+
+.riwi-allies-cards {
+  display: grid;
+  gap: clamp(.9rem, 1.8vw, 1.85rem);
+  margin-top: clamp(1.6rem, 4vw, 4rem);
+}
+
+.riwi-allies-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+  align-items: center;
+  gap: clamp(.65rem, 1.6vw, 1.5rem);
+  padding: clamp(.9rem, 2.2vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: clamp(1.35rem, 2.4vw, 2.6rem);
+  box-shadow: 0 9px 24px rgba(77, 39, 138, .2);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.riwi-cta-coder {
+  background: radial-gradient(ellipse at 18% 28%, #6f2fd2, transparent 55%),
+    linear-gradient(145deg, #5515bf, #3c0a89);
+  color: #fff;
+}
+
+.riwi-cta-business {
+  background: linear-gradient(135deg, #fff, #f1e5fc);
+  color: var(--allies-ink);
+}
+
+.riwi-allies-illustration {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+  scale: 1.1;
+}
+
+.riwi-allies-card-content h3 {
+  font-size: clamp(1.25rem, 2.25vw, 2.625rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.riwi-allies-card-content p {
+  margin-top: .55em;
+  font-size: clamp(.88rem, 1.25vw, 1.25rem);
+  line-height: 1.42;
+}
+
+.riwi-allies-more {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  margin-top: .75em;
+  font-size: clamp(.92rem, 1.35vw, 1.35rem);
+  font-weight: 800;
+}
+
+.riwi-cta-business .riwi-allies-more {
+  color: var(--allies-accent);
+}
+
+.riwi-allies-more svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 200ms ease;
+}
+
+.riwi-allies-card:focus-visible {
+  box-shadow: 0 12px 30px rgba(91, 31, 183, .28);
+}
+
+@media (min-width: 768px) {
+  .riwi-allies-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .riwi-cta-coder .riwi-allies-illustration {
+    scale: 1.2;
+  }
+
+  .riwi-cta-business .riwi-allies-illustration {
+    scale: 1.27;
+  }
+}
+
+@media (hover: hover) {
+  .riwi-allies-card:hover {
+    box-shadow: 0 14px 32px rgba(91, 31, 183, .3);
+    transform: translateY(-3px);
+  }
+
+  .riwi-allies-card:hover .riwi-allies-more svg {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riwi-allies-card,
+  .riwi-allies-more svg {
+    transition: none;
+  }
+
+  .riwi-allies-card:hover,
+  .riwi-allies-card:hover .riwi-allies-more svg {
+    transform: none;
+  }
+}
+
+.riwi-navbar :is(button, a):focus-visible,
+.riwi-public-main :is(button, a):focus-visible,
+.riwi-public-footer :is(button, a):focus-visible,
+.riwi-section-nav button:focus-visible {
+  outline: 3px solid #6556df;
+  outline-offset: 3px;
+}
+.riwi-hero button:focus-visible { outline-color: #fff; }
+
+@media (max-width: 640px) {
+  .riwi-hero-pattern span { opacity: 0.48; }
+  .riwi-hero-glow { inset: 16% -12% 8%; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .riwi-hero {
+    height: auto;
+    min-height: 100dvh;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-floaty,
+  .animate-live-dot,
+  .animate-fade-up,
+  .sound-bar,
+  .animate-float-badge,
+  .animate-orbit-slow { animation: none !important; }
+  .scroll-reveal,
+  .scroll-reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+
+.riwi-section-pilares {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: clamp(5.5rem, 7vw, 7rem) clamp(2.75rem, 5vw, 5rem);
+  background: #eeeaff url('/assets/riwi-background-second-part.png') center / cover no-repeat;
+}
+
+.riwi-pillar-panel {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.riwi-pillar-panel > .scroll-reveal {
+  padding: var(--riwi-card-padding);
+  border: 1px solid #ddd6fa;
+  border-radius: min(1.75rem, var(--riwi-card-radius));
+  background: linear-gradient(135deg, rgb(255 255 255 / 97%), rgb(246 243 255 / 91%));
+  box-shadow: var(--riwi-card-shadow);
+}
+
+.riwi-pillar-panel .group {
+  align-items: flex-start;
+  flex-direction: column;
+  height: 100%;
+}
+
+.riwi-pillar-panel .group > div { align-items: flex-start; }
+.riwi-pillar-panel .group > div > span { border-radius: 50%; }
+.riwi-pillar-panel h3 { text-wrap: balance; }
+.riwi-pillar-panel button { min-height: 44px; }
+
+@media (hover: hover) {
+  .riwi-pillar-panel > .scroll-reveal:hover {
+    box-shadow: var(--riwi-card-hover-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riwi-pillar-panel button { transition: none; }
+  .riwi-pillar-panel .group:hover button { translate: none; }
+}
+.riwi-public-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  border-top: 3px solid #7762d9;
+}
+
+
+@media (min-width: 1024px) {
+  .riwi-section-pilares > .grid { display: flex; flex-direction: column; gap: 1.5rem; }
+  .riwi-section-pilares > .grid > .scroll-reveal { text-align: center; }
+  .riwi-section-pilares h2::after {
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin: .65rem auto 0;
+    background: var(--color-riwi);
+    content: "";
+  }
+  .riwi-pillar-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.riwi-navbar, .riwi-public-main, .riwi-public-footer {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+html:has(.riwi-public-main) {
+  scroll-padding-top: 80px;
+}
+
+@media (max-width: 767px) {
+  html:has(.riwi-public-main) {
+    scroll-padding-bottom: 80px;
+  }
 }
