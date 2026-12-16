@@ -19,12 +19,14 @@ signal message_received(message: Dictionary)
 
 const _INITIAL_RETRY_DELAY: float = 1.0
 const _MAX_RETRY_DELAY: float = 15.0
+const _CONNECT_TIMEOUT: float = 5.0
 
 var _url: String = ""
 var _peer: WebSocketPeer = null
 var _status: Status = Status.DISABLED
 var _retry_delay: float = _INITIAL_RETRY_DELAY
 var _retry_countdown: float = 0.0
+var _connecting_elapsed: float = 0.0
 
 ## Current connection status.
 var status: Status:
@@ -38,6 +40,8 @@ func _process(delta: float) -> void:
 		return
 	_peer.poll()
 	match _peer.get_ready_state():
+		WebSocketPeer.STATE_CONNECTING:
+			_check_connect_timeout(delta)
 		WebSocketPeer.STATE_OPEN:
 			_mark_open()
 			_read_packets()
@@ -59,6 +63,12 @@ func open(url: String) -> void:
 	_begin_connect()
 
 
+## Skips the wait of a scheduled retry and reconnects right away. Does nothing unless a retry is pending.
+func retry_now() -> void:
+	if _status == Status.RETRYING:
+		_retry_countdown = 0.0
+
+
 ## Sends [param message] as JSON. Returns [code]false[/code] when the connection is not open, so the caller can resend later.
 func send_message(message: Dictionary) -> bool:
 	if _status != Status.CONNECTED:
@@ -67,10 +77,20 @@ func send_message(message: Dictionary) -> bool:
 
 
 func _begin_connect() -> void:
+	_connecting_elapsed = 0.0
 	_peer = WebSocketPeer.new()
 	_set_status(Status.CONNECTING)
 	if _peer.connect_to_url(_url) != OK:
 		_schedule_retry()
+
+
+func _check_connect_timeout(delta: float) -> void:
+	_connecting_elapsed += delta
+	if _connecting_elapsed < _CONNECT_TIMEOUT:
+		return
+	print("[Backend] connection attempt timed out")
+	_peer.close()
+	_schedule_retry()
 
 
 func _mark_open() -> void:
