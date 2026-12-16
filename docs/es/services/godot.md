@@ -1,0 +1,122 @@
+# Juego (Godot)
+
+El tour 3D de la sede. Es un proyecto de Godot 4.7 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
+
+## Estado
+
+El juego es un **nivel prototipo**: una plaza, un pabellón y un mirador, hechos con formas CSG, que sirve para validar el movimiento, los controles táctiles, la iluminación y el flujo de la experiencia antes de que lleguen los modelos de la sede. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
+
+## Estructura
+
+```
+apps/godot/
+├── project.godot
+├── .env.example                      # RIWI_BACKEND_URL para desarrollo local
+├── actors/visitor/                   # Visitante en primera persona
+│   ├── visitor.gd / .tscn            # CharacterBody3D: gravedad, caminar, saltar, place_at()
+│   ├── visitor_look.gd               # Mirada con ratón y táctil
+│   └── visitor_movement_settings.*   # Recurso ajustable
+├── experience/                       # Identidad, progreso y backend
+│   ├── experience_session.gd         # Orquesta la sesión y el flujo de arranque
+│   ├── session_context.gd            # Datos compartidos por los estados de arranque
+│   ├── states/                       # resolving, choosing y active
+│   ├── visitor_identity.gd           # UUID v4
+│   ├── visitor_progress.gd           # Instantánea inmutable del progreso
+│   ├── progress_store.gd             # Guarda el progreso
+│   ├── browser_storage.gd            # localStorage en Web, un archivo en el resto
+│   ├── backend_connection.gd         # WebSocket con reconexión
+│   └── environment_config.gd         # Lectura de .env y del ajuste del proyecto
+├── state_machine/                    # StateMachine y State reutilizables
+├── ui/
+│   ├── touch_controls/               # Joystick, área de mirada y botón de salto
+│   ├── debug_overlay/                # Overlay de F1
+│   ├── resume_prompt/                # Continuar o empezar de nuevo
+│   └── connection_indicator/         # Banner "Sin conexión"
+├── world/
+│   ├── prototype/                    # prototype_world.tscn, la escena principal
+│   └── materials/
+└── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
+```
+
+La escena principal, `world/prototype/prototype_world.tscn`, contiene el cielo, el nivel, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+
+## Visitante
+
+`Visitor` es un `CharacterBody3D` con una cámara en la cabeza. Lee las acciones `move_forward`, `move_back`, `move_left`, `move_right` y `jump`, así que el teclado, un mando y los controles táctiles lo manejan igual.
+
+- `place_at(target, yaw, pitch)` teletransporta al visitante, aplica la vista y detiene cualquier movimiento. La inclinación se limita al máximo configurado. La sesión lo usa para restaurar el progreso.
+- `camera_pitch` expone el ángulo arriba y abajo de la cámara.
+- `apply_touch_look(drag)` reenvía un arrastre táctil a la cámara.
+
+El movimiento se ajusta en `visitor_movement_settings.tres`, un recurso `VisitorMovementSettings`. Sus valores por defecto:
+
+| Ajuste | Por defecto | Significado |
+| --- | --- | --- |
+| `walk_speed` | 3,5 m/s | Velocidad máxima al caminar |
+| `acceleration` / `deceleration` | 18 / 22 m/s² | Qué tan rápido alcanza o pierde la velocidad |
+| `gravity_scale` | 1,0 | Multiplicador de la gravedad del proyecto |
+| `jump_velocity` | 4,5 m/s | Velocidad vertical de un salto |
+| `mouse_sensitivity` | 0,0025 rad/px | Mirada con ratón |
+| `touch_sensitivity` | 0,005 rad/px | Mirada táctil |
+| `max_pitch_degrees` | 80° | Límite de la cámara hacia arriba y abajo |
+
+## Entrada
+
+| Acción | Asignaciones por defecto |
+| --- | --- |
+| `move_forward`, `move_back`, `move_left`, `move_right` | `W` `S` `A` `D`, las flechas y el stick izquierdo |
+| `jump` | `Espacio` y el botón inferior de un mando |
+| `toggle_debug` | `F1` |
+| `ui_cancel` | `Esc` libera el cursor del ratón |
+
+En escritorio, un clic en el juego captura el ratón para mirar. En una pantalla táctil el ratón nunca se captura y aparece la capa `TouchControls`: un joystick virtual en la mitad izquierda, un área de mirada en la mitad derecha y un botón de salto en la esquina, dimensionados a partir del lado más corto de la pantalla para adaptarse a móviles y tabletas.
+
+## Capa de experiencia
+
+`ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone el UUID del visitante, el estado de la conexión, la hora del último guardado y la sala actual, emite `progress_captured` y `connection_status_changed`, y ofrece `retry_connection()`. Exporta `capture_interval`, `restore_timeout` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
+
+El flujo de arranque, los datos y los mensajes están documentados en [Arquitectura](../architecture.md#flujo-de-arranque) y [Sincronización del progreso](../progress-sync.md).
+
+### Máquina de estados
+
+`StateMachine` ejecuta un `State` a la vez. Un estado nunca cambia de estado por sí mismo: emite `transition_requested` y la máquina hace el cambio, llamando a `exit()` en el estado anterior y a `enter()` en el nuevo. Úsala para cualquier flujo con más de dos estados.
+
+### Interfaz
+
+| Escena | Capa | Propósito |
+| --- | --- | --- |
+| `TouchControls` | 1 | Entrada táctil; visible solo en pantallas táctiles |
+| `DebugOverlay` | 100 | `F1`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, estado de la conexión y tiempo desde el último guardado |
+| `ConnectionIndicator` | 80 | Banner que aparece mientras el backend no es alcanzable, con un botón **Reintentar** |
+| `ResumePrompt` | 90 | Mensaje de carga a pantalla completa y la elección **Continuar** / **Empezar de nuevo** |
+
+Todo el texto que ve el visitante está en español.
+
+## Configuración
+
+| Ajuste | Dónde | Efecto |
+| --- | --- | --- |
+| `RIWI_BACKEND_URL` | `apps/godot/.env` | URL WebSocket del backend al trabajar en el editor. Tiene prioridad sobre el ajuste del proyecto. |
+| `riwi/backend_url` | Ajustes del proyecto | La URL de una build exportada, escrita por el workflow de build. Ver [Despliegue](../deployment.md#url-del-backend). |
+| `application/config/version` | Ajustes del proyecto | La **versión de la experiencia**. Súbela cuando un cambio invalide las posiciones guardadas, como un nuevo diseño del nivel; los visitantes con progreso anterior solo podrán empezar de nuevo. |
+
+Sin URL, el juego nunca intenta conectar.
+
+## Convenciones
+
+Las reglas de este proyecto están en `.agents/AGENTS.md`. Las que dan forma al código:
+
+- Tipa cada variable, constante, parámetro, valor de retorno y parámetro de señal.
+- Archivos en `snake_case`, `class_name` en `PascalCase`, estado privado con prefijo `_`. Expón el comportamiento con métodos tipados y pequeños.
+- Documenta las APIs públicas y el comportamiento no evidente con bloques `##`, en inglés. Nunca uses cadenas `"""`.
+- Prefiere composición y señales a la herencia profunda. Agrupa los scripts por dominio y deja cada escena junto a su script.
+- Construye escenas y recursos con las herramientas MCP de Godot cuando sea posible, en lugar de editar `.tscn` y `.tres` a mano.
+- El addon Sky3D reescribe su hora del día en la escena cada vez que el editor guarda `prototype_world.tscn`. Revisa el diff de ese archivo y revierte el ruido antes de hacer commit.
+
+## Addons
+
+| Addon | Propósito |
+| --- | --- |
+| Sky3D | Cielo y luz de día y de noche |
+| Virtual Joystick DX | El joystick en pantalla de los controles táctiles |
+| Godot AI | Herramientas del editor para clientes MCP. Solo del editor: el CI lo elimina antes de importar y la exportación lo excluye |

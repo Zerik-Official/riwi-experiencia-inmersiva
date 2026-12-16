@@ -48,21 +48,26 @@ riwi-experiencia-inmersiva/
 │   │   ├── public/assets/     # Assets de Figma y logos de RIWI
 │   │   ├── public/colaboradores/  # Logos de aliados
 │   │   └── src/               # components, pages, data, services, hooks, types
-│   ├── godot/                 # Proyecto Godot 4 (GDScript) — exportación Web
-│   └── backend/               # Servicio FastAPI + SQLAlchemy
-├── .github/                   # Imágenes de preview de los README
-├── .gitignore
-├── README.md                  # Documentación en inglés
-└── README.es.md               # Documentación en español
+│   ├── godot/                 # Proyecto Godot 4.7 (GDScript) — exportación Web
+│   └── backend/               # Servicio FastAPI + SQLAlchemy (aún sin implementar)
+├── docs/
+│   ├── en/                    # Documentación técnica en inglés
+│   └── es/                    # Documentación técnica en español
+├── .github/                   # Workflows de CI, scripts e imágenes de preview de los README
+├── mkdocs.yml                 # Sitio de documentación
+├── README.md                  # Resumen en inglés
+└── README.es.md               # Resumen en español
 ```
 
-`apps/godot/` y `apps/backend/` contienen hoy solo archivos `.gitkeep` para reservar la
-estructura; sus fuentes llegarán a esas carpetas a medida que se construya cada app.
+`apps/godot/` contiene el prototipo de la experiencia 3D: movimiento en primera persona,
+controles táctiles, la identidad anónima del visitante y el guardado y reanudación del
+progreso. `apps/backend/` solo reserva la carpeta hasta que se construya el servicio; el
+juego funciona sin él.
 
 ## Requisitos
 
 - Bun 1.1+ (gestor de paquetes y runtime de la app web)
-- Godot 4.x con las plantillas de exportación Web (para compilar el recorrido 3D)
+- Godot 4.7.2 con las plantillas de exportación Web (para ejecutar y compilar el recorrido 3D)
 - Python 3.12+ (para ejecutar el backend FastAPI)
 
 ## Puesta en marcha
@@ -80,6 +85,12 @@ bun run preview  # sirve el build en http://localhost:4173
 Copia `apps/web/.env.example` a `apps/web/.env` y define `VITE_API_URL` para conectar el
 backend REST. Sin esa variable, las métricas son simuladas locales y los eventos se guardan en
 `sessionStorage`.
+
+## Documentación
+
+La documentación técnica está en [`docs/`](docs/README.md), en inglés y español, y se publica
+en <https://zerik-official.github.io/riwi-tour/docs/>. Empieza por
+[Primeros pasos](docs/es/getting-started.md) para instalar Bun y Godot y ejecutar ambas apps.
 
 ## Rutas
 

@@ -1,0 +1,59 @@
+# Pruebas y CI
+
+**Todavía no hay suites de pruebas automáticas.** Los cambios se validan con cuatro workflows de GitHub Actions que compilan y analizan el código, y con una verificación manual del flujo de la experiencia. Cada workflow corre en cada pull request y push a `dev` y `main`; todos salvo Web CI solo cuando el cambio toca sus archivos.
+
+## Workflows
+
+| Workflow | Rutas que lo disparan | Pasos |
+| --- | --- | --- |
+| Web CI | Todo pull request y push | Instala Bun 1.4.4, ejecuta `bun install --frozen-lockfile` y `bun run build`, que verifica tipos y compila la app |
+| Godot Check | `apps/godot/**`, los scripts y el workflow de Godot | Descarga Godot 4.7.2, importa el proyecto y analiza cada archivo GDScript fuera de `addons/` con `--check-only`, fallando ante cualquier error de análisis o compilación |
+| Godot Web Build | `apps/godot/**`, los scripts y el workflow de Godot, o una ejecución manual | Importa el proyecto, escribe la URL del backend, exporta la build Web y la sube como artefacto durante 7 días |
+| docs | `docs/**`, `mkdocs.yml`, `requirements.txt` | `mkdocs build --strict` y despliegue en GitHub Pages en `main` |
+
+Los workflows de Godot comparten los scripts de `.github/scripts/`:
+
+| Script | Propósito |
+| --- | --- |
+| `godot-prepare-project.sh` | Quita de `project.godot` la entrada del plugin Godot AI y su autoload, para que el CI nunca inicie su servidor, y ejecuta la primera importación |
+| `godot-check-scripts.sh` | Analiza cada script e imprime una línea `OK` por archivo |
+| `godot-set-backend-url.sh` | Escribe `RIWI_BACKEND_URL` en los ajustes del proyecto; ver [Despliegue](deployment.md#url-del-backend) |
+| `godot-export-web.sh` | Escribe el preset de exportación Web, que no está versionado, y exporta una build release sin hilos y sin el addon Godot AI |
+
+El CI no guarda ningún secreto.
+
+## Comprobaciones locales
+
+```bash
+# App web: verificación de tipos y build de producción
+cd apps/web && bun run build
+
+# Juego: analizar cada script, con GODOT apuntando al ejecutable
+GODOT=/ruta/a/godot bash .github/scripts/godot-check-scripts.sh apps/godot
+
+# Documentación
+mkdocs build --strict
+```
+
+Ejecuta la comprobación del juego desde la raíz del repositorio. No modifica `project.godot`, a diferencia del script de preparación, que lo edita y está pensado solo para el CI.
+
+## Verificar la experiencia a mano
+
+El flujo de arranque depende de un backend y del navegador, así que se verifica jugándolo. El overlay de depuración (`F1`) y la consola muestran el UUID, el estado de la conexión, el último guardado y las líneas con prefijo `[Experience]` y `[Backend]`.
+
+Usa un servidor desechable que implemente los [mensajes](progress-sync.md#mensajes), y detenlo e inícialo durante las comprobaciones.
+
+| # | Escenario | Resultado esperado |
+| --- | --- | --- |
+| 1 | Primera visita sin `.env` | El visitante arranca en el punto de respawn, se crea un UUID, el overlay muestra `Sin backend` y no se envía nada |
+| 2 | Primera visita con backend | No aparece ningún aviso; el UUID se envía en `hello`, la primera posición se guarda de inmediato y se confirma |
+| 3 | Caminar y girar, y esperar unos segundos | Solo se guarda progreso nuevo al moverse o girar; el overlay muestra el tiempo desde el último guardado |
+| 4 | Recargar y elegir **Continuar** | El visitante vuelve a la posición, el giro y la inclinación de cámara guardados |
+| 5 | Recargar y elegir **Empezar de nuevo** | El visitante arranca en el punto de respawn y el nuevo inicio reemplaza el progreso anterior en el backend |
+| 6 | Borrar el almacenamiento local, mantener el backend y recargar | El progreso más reciente viene del backend y aparece el aviso |
+| 7 | Subir `application/config/version` y recargar | Solo se ofrece **Empezar de nuevo**, con el mensaje de la versión anterior |
+| 8 | Arrancar con el backend caído | Tras los timeouts aparece el banner **Sin conexión**, el juego sigue jugable y el progreso se guarda en local |
+| 9 | Volver a iniciar el backend | El banner desaparece solo, se muestra `Conectado` y el último progreso llega al backend |
+| 10 | Pulsar **Reintentar** con el backend caído | Empieza un intento de conexión sin esperar el backoff |
+
+En un móvil, comprueba además que aparecen los controles táctiles, que se pueden tocar los botones del aviso y que arrastrar en la mitad derecha gira la cámara.
