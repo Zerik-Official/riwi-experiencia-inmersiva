@@ -4,7 +4,7 @@ El tour 3D de la sede. Es un proyecto de Godot 4.7 escrito en GDScript tipado, r
 
 ## Estado
 
-El juego es un **nivel prototipo**: una plaza, un pabellón y un mirador, hechos con formas CSG, que sirve para validar el movimiento, los controles táctiles, la iluminación y el flujo de la experiencia antes de que lleguen los modelos de la sede. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
+El juego recorre **las calles alrededor de la sede de RIWI Barranquilla**: la Calle 40 y la Carrera 50 con sus fachadas, la Fábrica de Cultura y el lote de la sede en obra. El modelo se genera en Blender y se importa como un GLB con su malla de colisión. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
 
 ## Estructura
 
@@ -33,12 +33,12 @@ apps/godot/
 │   ├── resume_prompt/                # Continuar o empezar de nuevo
 │   └── connection_indicator/         # Banner "Sin conexión"
 ├── world/
-│   ├── prototype/                    # prototype_world.tscn, la escena principal
-│   └── materials/
+│   ├── campus/                       # campus_world.tscn, la escena principal
+│   └── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-La escena principal, `world/prototype/prototype_world.tscn`, contiene el cielo, el nivel, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, el nivel, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
 
 ## Visitante
 
@@ -111,7 +111,7 @@ Las reglas de este proyecto están en `.agents/AGENTS.md`. Las que dan forma al 
 - Documenta las APIs públicas y el comportamiento no evidente con bloques `##`, en inglés. Nunca uses cadenas `"""`.
 - Prefiere composición y señales a la herencia profunda. Agrupa los scripts por dominio y deja cada escena junto a su script.
 - Construye escenas y recursos con las herramientas MCP de Godot cuando sea posible, en lugar de editar `.tscn` y `.tres` a mano.
-- El addon Sky3D reescribe su hora del día en la escena cada vez que el editor guarda `prototype_world.tscn`. Revisa el diff de ese archivo y revierte el ruido antes de hacer commit.
+- El addon Sky3D reescribe su hora del día en la escena cada vez que el editor guarda `campus_world.tscn`. Revisa el diff de ese archivo y revierte el ruido antes de hacer commit.
 
 ## Addons
 

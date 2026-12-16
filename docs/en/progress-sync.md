@@ -19,7 +19,7 @@ The progress is an immutable snapshot of where the visitor is and where the came
 | `position_x`, `position_y`, `position_z` | number | Global position of the visitor, in meters |
 | `rotation_r` | number | Yaw of the body, in radians |
 | `camera_pitch_r` | number | Up and down angle of the camera, in radians; positive looks up. Optional when loading, so progress saved before it existed still loads, as `0` |
-| `current_room` | string | Identifier of the room the visitor is in. Empty today: the prototype level has no rooms yet |
+| `current_room` | string | Identifier of the room the visitor is in. Empty today: the exterior level has no rooms yet |
 | `last_activity_at` | number | Unix time in seconds at which the snapshot was taken |
 | `experience_version` | string | The value of `application/config/version` of the game when the snapshot was taken |
 

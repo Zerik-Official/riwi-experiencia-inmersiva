@@ -19,7 +19,7 @@ El progreso es una instantánea inmutable de dónde está el visitante y hacia d
 | `position_x`, `position_y`, `position_z` | número | Posición global del visitante, en metros |
 | `rotation_r` | número | Giro horizontal (yaw) del cuerpo, en radianes |
 | `camera_pitch_r` | número | Ángulo arriba y abajo de la cámara, en radianes; positivo mira hacia arriba. Opcional al cargar, así que el progreso guardado antes de que existiera se carga como `0` |
-| `current_room` | texto | Identificador de la sala donde está el visitante. Hoy está vacío: el nivel prototipo todavía no tiene salas |
+| `current_room` | texto | Identificador de la sala donde está el visitante. Hoy está vacío: el nivel exterior todavía no tiene salas |
 | `last_activity_at` | número | Tiempo Unix en segundos en que se tomó la instantánea |
 | `experience_version` | texto | El valor de `application/config/version` del juego cuando se tomó la instantánea |
 
