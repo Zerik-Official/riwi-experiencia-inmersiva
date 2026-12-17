@@ -218,6 +218,8 @@ export interface UiStrings {
   hudLive: string;
   hudFinish: string;
   hudExit: string;
+  hudCollapse: string;
+  hudExpand: string;
   hudGuide: string;
   conversionTitle: string;
   conversionSubtitle: string;
@@ -315,6 +317,8 @@ export const UI: Record<Locale, UiStrings> = {
     hudLive: 'En vivo · Sede Barranquilla',
     hudFinish: 'Finalizar Recorrido',
     hudExit: 'Salir',
+    hudCollapse: 'Ver página',
+    hudExpand: 'Pantalla completa',
     hudGuide: 'Te acompañaré en este viaje. Usa WASD o arrastra para mirar.',
     conversionTitle: '¡Gracias por recorrer RIWI Barranquilla con nuestro Zorro Astronauta!',
     conversionSubtitle: 'Completaste el recorrido por la sede. Elige cómo quieres continuar tu historia con RIWI.',
@@ -410,6 +414,8 @@ export const UI: Record<Locale, UiStrings> = {
     hudLive: 'Live · Barranquilla Campus',
     hudFinish: 'Finish Tour',
     hudExit: 'Exit',
+    hudCollapse: 'View page',
+    hudExpand: 'Full screen',
     hudGuide: "I'll walk with you. Use WASD or drag to look around.",
     conversionTitle: 'Thanks for touring RIWI Barranquilla with our Astronaut Fox!',
     conversionSubtitle: 'You completed the campus tour. Choose how to continue your RIWI story.',
