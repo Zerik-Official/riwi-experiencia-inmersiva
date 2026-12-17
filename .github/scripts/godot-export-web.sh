@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Writes the Web export preset (export_presets.cfg is git-ignored) and exports a
 # release build without the godot_ai editor addon. Threads are disabled so the build
-# runs on hosts without cross-origin isolation headers, such as GitHub Pages.
+# runs on hosts without cross-origin isolation headers, such as GitHub Pages. The loading
+# bar of the page is styled with godot-web-loading.css.
 set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 : "${GODOT:?GODOT must point to the Godot executable}"
 project_dir="${1:?usage: godot-export-web.sh <project_dir> <output_dir>}"
@@ -10,6 +13,7 @@ output_dir="${2:?usage: godot-export-web.sh <project_dir> <output_dir>}"
 
 mkdir -p "$output_dir"
 output_dir="$(cd "$output_dir" && pwd)"
+loading_css="$(tr -d '\r\n\t' < "$script_dir/godot-web-loading.css")"
 
 cat > "$project_dir/export_presets.cfg" <<PRESET
 [preset.0]
@@ -31,6 +35,7 @@ vram_texture_compression/for_mobile=true
 html/canvas_resize_policy=2
 html/focus_canvas_on_start=true
 html/experimental_virtual_keyboard=false
+html/head_include="<style>${loading_css}</style>"
 progressive_web_app/enabled=false
 PRESET
 
