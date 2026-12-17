@@ -36,6 +36,7 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, the main scene
 │   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
 │   ├── fabrica/                      # fabrica_level.tscn and the fabrica_cultura.glb model
+│   ├── quality/                      # Lighter rendering profile for touch devices
 │   └── effects/sun_flare/            # Lens flare when looking at the sun
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
@@ -93,6 +94,18 @@ The startup flow, the data and the messages are documented in [Architecture](../
 | `ResumePrompt` | 90 | Full-screen loading message and the **Continuar** / **Empezar de nuevo** choice |
 
 All the text shown to the visitor is in Spanish.
+
+## Render quality
+
+The sky shader reads the time and the sun direction, so Godot redraws its radiance map every frame, and the glow and the lens flare add full-screen passes. That is too much for most phones, which lose the WebGL context and show a black screen. `world/quality/render_quality.gd` picks a profile when the world starts:
+
+| Profile | When | What changes |
+| --- | --- | --- |
+| High | Desktop | Nothing. |
+| Medium | Touch devices | Glow off, ambient light from a colour instead of the sky, no reflections, lens flare off. |
+| Low | After a context loss, or `?quality=low` | The medium profile, plus no clouds and no sun shadows. |
+
+`?quality=low`, `?quality=medium` or `?quality=high` in the URL of the game forces a profile. The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it stores `riwi_low_quality`, reloads once with the low profile and, if it happens again, shows a "Reintentar" button.
 
 ## Configuration
 
