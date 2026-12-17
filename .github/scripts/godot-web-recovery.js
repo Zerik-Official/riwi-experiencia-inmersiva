@@ -7,6 +7,19 @@
 	var cap = low ? 1 : (coarse ? 1.5 : 3);
 	Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return Math.min(real, cap); } });
 
+	var lockPointer = window.HTMLCanvasElement ? HTMLCanvasElement.prototype.requestPointerLock : null;
+	if (lockPointer) {
+		HTMLCanvasElement.prototype.requestPointerLock = function () {
+			var element = this;
+			var request;
+			try { request = lockPointer.call(element, { unadjustedMovement: true }); } catch (e) { return lockPointer.call(element); }
+			if (request && typeof request.catch === 'function') {
+				return request.catch(function () { return lockPointer.call(element); });
+			}
+			return request;
+		};
+	}
+
 	function probe() {
 		var canvas = document.createElement('canvas');
 		var gl = canvas.getContext('webgl2');
