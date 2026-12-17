@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="10_sw8su"]
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="11_u8gyf"]
 [ext_resource type="PackedScene" uid="uid://05pygrmbmkop" path="res://world/exterior/exterior_level.tscn" id="12_exterior"]
+[ext_resource type="PackedScene" path="res://world/fabrica/fabrica_level.tscn" id="13_fabrica"]
 [ext_resource type="PackedScene" uid="uid://4n00n1dqeioa" path="res://actors/visitor/visitor.tscn" id="19_06i42"]
 [ext_resource type="PackedScene" uid="uid://cu8i4r6gfp84g" path="res://ui/touch_controls/touch_controls.tscn" id="20_r02hc"]
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
@@ -149,6 +150,8 @@ minutes_per_day = 120.0
 current_time = 10.537950000000205
 
 [node name="ExteriorLevel" parent="." unique_id=791468957 instance=ExtResource("12_exterior")]
+
+[node name="FabricaLevel" parent="." unique_id=1532866041 instance=ExtResource("13_fabrica")]
 
 [node name="Visitor" parent="." unique_id=1896449229 instance=ExtResource("19_06i42")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
