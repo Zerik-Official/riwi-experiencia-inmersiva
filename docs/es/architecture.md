@@ -47,7 +47,7 @@ El juego es un único proyecto de Godot organizado por dominio. Cada escena est�
 | `experience/states/` | Los estados del flujo de arranque |
 | `state_machine/` | Las clases reutilizables `StateMachine` y `State` |
 | `ui/` | Controles táctiles, overlay de depuración, aviso de reanudar e indicador de conexión |
-| `world/` | El nivel prototipo y sus materiales |
+| `world/` | La escena principal y el modelo de las calles exteriores |
 | `addons/` | Plugins de terceros: Sky3D, Virtual Joystick DX y Godot AI |
 
 Decisiones de diseño:

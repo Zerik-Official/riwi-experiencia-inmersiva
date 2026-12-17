@@ -18,7 +18,7 @@
 :   `utm_source`, `utm_medium` and `utm_campaign` in the URL of a campaign link or QR code. The web app captures them and passes them to the game.
 
 **Room**
-:   One of the six stops of the campus tour. The prototype level has none yet, so `current_room` is empty.
+:   One of the six stops of the campus tour. The exterior level has none yet, so `current_room` is empty.
 
 ## Experience
 
