@@ -221,6 +221,10 @@ export interface UiStrings {
   hudCollapse: string;
   hudExpand: string;
   hudGuide: string;
+  hudGuideTouch: string;
+  hudRotate: string;
+  hudRotateContinue: string;
+  hudDismiss: string;
   conversionTitle: string;
   conversionSubtitle: string;
   conversionContinue: string;
@@ -320,6 +324,10 @@ export const UI: Record<Locale, UiStrings> = {
     hudCollapse: 'Ver página',
     hudExpand: 'Pantalla completa',
     hudGuide: 'Te acompañaré en este viaje. Usa WASD o arrastra para mirar.',
+    hudGuideTouch: 'Usa el joystick para moverte y arrastra para mirar.',
+    hudRotate: 'Gira tu teléfono para recorrer la sede en horizontal',
+    hudRotateContinue: 'Continuar en vertical',
+    hudDismiss: 'Cerrar mensaje',
     conversionTitle: '¡Gracias por recorrer RIWI Barranquilla con nuestro Zorro Astronauta!',
     conversionSubtitle: 'Completaste el recorrido por la sede. Elige cómo quieres continuar tu historia con RIWI.',
     conversionContinue: 'Seguir explorando la sede',
@@ -417,6 +425,10 @@ export const UI: Record<Locale, UiStrings> = {
     hudCollapse: 'View page',
     hudExpand: 'Full screen',
     hudGuide: "I'll walk with you. Use WASD or drag to look around.",
+    hudGuideTouch: 'Use the joystick to move and drag to look around.',
+    hudRotate: 'Rotate your phone to tour the campus in landscape',
+    hudRotateContinue: 'Continue in portrait',
+    hudDismiss: 'Dismiss message',
     conversionTitle: 'Thanks for touring RIWI Barranquilla with our Astronaut Fox!',
     conversionSubtitle: 'You completed the campus tour. Choose how to continue your RIWI story.',
     conversionContinue: 'Keep exploring the campus',
