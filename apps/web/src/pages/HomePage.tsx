@@ -3,15 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Box,
-  Code2,
   Gamepad2,
-  Globe,
   Handshake,
   MapPin,
   Play,
   CirclePlay,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import HeroDecorations from '../components/HeroDecorations';
 import './hero.css';
@@ -20,6 +17,7 @@ import ConsentModal from '../components/ConsentModal';
 import GodotViewer from '../components/GodotViewer';
 import SpacePreviewGrid from '../components/SpacePreviewGrid';
 import AlliesCarousel from '../components/AlliesCarousel';
+import RiwiColombiaSection from '../components/RiwiColombiaSection';
 import RiwiLogo from '../components/RiwiLogo';
 import RevealSection from '../components/RevealSection';
 import RiwiAiAssistant, { type LandingSectionId } from '../components/RiwiAiAssistant';
@@ -70,19 +68,20 @@ const TECH_ORBIT_BADGES = [
   },
 ] as const;
 
-const PILLAR_ICONS = { code: Code2, globe: Globe, users: Users } as const;
+const PILLAR_IMAGES = { code: 'software-ai.png', globe: 'english.png', users: 'life-skills.png' } as const;
 
-const SECTION_IDS: readonly LandingSectionId[] = [
+const SECTION_IDS: readonly (LandingSectionId | 'sedes')[] = [
   'inicio',
   'pilares',
+  'sedes',
   'recorrido',
   'espacios',
   'aliados',
 ] as const;
 
 const SECTION_TOOLTIPS: Record<Locale, readonly string[]> = {
-  es: ['01 Inicio', '02 Pilares', '03 Recorrido', '04 Espacios', '05 Aliados'],
-  en: ['01 Home', '02 Pillars', '03 3D Tour', '04 Spaces', '05 Allies'],
+  es: ['01 Inicio', '02 Pilares', '03 Sedes', '04 Recorrido', '05 Espacios', '06 Aliados'],
+  en: ['01 Home', '02 Pillars', '03 Campuses', '04 3D Tour', '05 Spaces', '06 Allies'],
 };
 
 const SECTION_FRAME =
@@ -303,36 +302,24 @@ export default function HomePage() {
               </div>
             </RevealSection>
 
-            <div className="riwi-pillar-panel divide-y divide-[#d7d1ef] rounded-3xl border p-5 sm:p-7 lg:col-span-7">
+            <div className="riwi-pillar-panel lg:col-span-7">
               {PILLARS.map((pillar, i) => {
-                const Icon = PILLAR_ICONS[pillar.iconKey];
                 return (
                   <RevealSection
                     key={pillar.title.es}
                     delay={i * 90}
-                    className="py-4 first:pt-0 last:pb-0 sm:py-5"
+                    className="riwi-pillar-card"
                   >
-                    <div className="group flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                      <div className="flex items-center gap-4">
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F6F5FF] text-[#6B5CE7] transition-colors duration-300 group-hover:bg-[#6B5CE7] group-hover:text-white">
-                          <Icon strokeWidth={1.5} className="h-7 w-7" />
-                        </span>
-                        <div className="min-w-0">
-                          <h3 className="text-base font-bold text-[#131A38] sm:text-lg">
-                            <span className="mr-1.5 font-mono text-sm text-[#6B5CE7]">
-                              0{i + 1}
-                            </span>
-                            {pillar.title[locale]}
-                          </h3>
-                          <p className="mt-0.5 text-sm text-[#475569]">
-                            {pillar.description[locale]}
-                          </p>
-                        </div>
+                    <div className="riwi-pillar-card-content">
+                      <div className="riwi-pillar-art">
+                        <img src={`${import.meta.env.BASE_URL}assets/pillars/${PILLAR_IMAGES[pillar.iconKey]}`} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
                       </div>
+                      <h3><span>0{i + 1}</span> {pillar.title[locale]}</h3>
+                      <p>{pillar.description[locale]}</p>
                       <button
                         type="button"
                         onClick={() => goToSection('espacios')}
-                        className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#6B5CE7] transition-transform group-hover:translate-x-1"
+                        className="riwi-pillar-action"
                       >
                         {t.pillarsLink}
                         <ArrowRight strokeWidth={1.5} className="h-4 w-4" />
@@ -344,6 +331,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <RiwiColombiaSection locale={locale} />
 
         {/* ================= 3 — ENTRA. EXPLORA. IMAGINA TU FUTURO. ================= */}
         <section id="recorrido" className="riwi-section-tour flex w-full flex-col justify-center px-4 sm:px-8">
@@ -439,10 +428,6 @@ export default function HomePage() {
         <section id="espacios" className="riwi-section-spaces" role="region" aria-labelledby="spaces-title">
           <RevealSection className="riwi-spaces-content mx-auto w-full">
             <header className="riwi-spaces-header">
-              <span className="riwi-spaces-kicker">
-                <MapPin aria-hidden="true" />
-                {t.spacesKicker}
-              </span>
               <h2 id="spaces-title">
                 {locale === 'es' ? 'Los 5 espacios que conocerás ' : 'The 5 spaces you’ll explore '}
                 <span>{locale === 'es' ? 'por dentro' : 'inside'}</span>
@@ -482,7 +467,7 @@ export default function HomePage() {
               >
                 <img
                   className="riwi-allies-illustration"
-                  src={`${import.meta.env.BASE_URL}assets/allies/laptop.png`}
+                  src={`${import.meta.env.BASE_URL}assets/allies/laptop-natural.png`}
                   alt=""
                   width={512}
                   height={512}
@@ -514,7 +499,7 @@ export default function HomePage() {
               >
                 <img
                   className="riwi-allies-illustration"
-                  src={`${import.meta.env.BASE_URL}assets/allies/briefcase.png`}
+                  src={`${import.meta.env.BASE_URL}assets/allies/briefcase-natural.png`}
                   alt=""
                   width={512}
                   height={512}
@@ -536,7 +521,7 @@ export default function HomePage() {
       </main>
 
       {/* ================= FOOTER INSTITUCIONAL ================= */}
-      <footer id="footer" className="riwi-public-footer w-full bg-[#131A38] pb-20 pt-10 text-white sm:pt-12 md:pb-9">
+      <footer id="footer" className="riwi-public-footer w-full bg-[#131A38] pb-20 pt-8 text-white md:pb-8">
         <div className="riwi-footer-inner mx-auto w-full max-w-7xl px-5 sm:px-10 lg:px-[6vw]">
           <div className="riwi-footer-grid grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="riwi-footer-brand">
@@ -714,13 +699,13 @@ export default function HomePage() {
               activeSection === i ? 'bg-[#6B5CE7] text-white' : 'text-[#475569]'
             }`}
           >
-            {['Inicio', 'Pilares', '3D', 'Espacios', 'Aliados'][i]}
+            {['Inicio', 'Pilares', locale === 'es' ? 'Sedes' : 'Campuses', '3D', 'Espacios', 'Aliados'][i]}
           </button>
         ))}
       </nav>
 
       <RiwiAiAssistant
-        activeSectionId={SECTION_IDS[activeSection] ?? 'inicio'}
+        activeSectionId={SECTION_IDS[activeSection] === 'sedes' ? 'aliados' : SECTION_IDS[activeSection] ?? 'inicio'}
         locale={locale}
         hidden={viewerOpen}
         onStartTour={() => openConsent(null)}
