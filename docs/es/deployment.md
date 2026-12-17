@@ -42,6 +42,7 @@ La exportación se configura con el preset que escribe `godot-export-web.sh`, po
 - **Los hilos están desactivados.** La build funciona en hosts que no pueden enviar las cabeceras de aislamiento de origen cruzado, como GitHub Pages, y no hacen falta cabeceras COOP ni COEP.
 - **Las texturas se comprimen para escritorio y móvil**, así que la misma build funciona en teléfonos.
 - **El addon Godot AI se excluye** del paquete.
+- **La pantalla de carga tiene la marca de RIWI.** La imagen es `apps/godot/ui/splash/riwi_splash.png`, definida con los ajustes `application/boot_splash` del proyecto, y la barra de progreso se estiliza con `.github/scripts/godot-web-loading.css`, que el script inyecta en la página con la opción `html/head_include`.
 
 ## Exportar el juego en local
 
