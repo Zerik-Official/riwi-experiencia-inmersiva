@@ -36,6 +36,7 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
 │   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
+│   ├── quality/                      # Perfil de render más ligero para dispositivos táctiles
 │   └── effects/sun_flare/            # Destello de lente al mirar al sol
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
@@ -93,6 +94,18 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | `ResumePrompt` | 90 | Mensaje de carga a pantalla completa y la elección **Continuar** / **Empezar de nuevo** |
 
 Todo el texto que ve el visitante está en español.
+
+## Calidad de render
+
+El shader del cielo lee la hora y la dirección del sol, así que Godot redibuja su mapa de radiancia en cada fotograma, y el glow y el lens flare añaden pasadas a pantalla completa. Es demasiado para la mayoría de teléfonos, que pierden el contexto WebGL y muestran una pantalla negra. `world/quality/render_quality.gd` elige un perfil al iniciar el mundo:
+
+| Perfil | Cuándo | Qué cambia |
+| --- | --- | --- |
+| Alto | Escritorio | Nada. |
+| Medio | Dispositivos táctiles | Sin glow, luz ambiente de un color en lugar del cielo, sin reflejos y sin lens flare. |
+| Bajo | Tras perder el contexto, o `?quality=low` | El perfil medio, más sin nubes y sin sombras del sol. |
+
+`?quality=low`, `?quality=medium` o `?quality=high` en la URL del juego fuerzan un perfil. El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL guarda `riwi_low_quality`, recarga una vez con el perfil bajo y, si vuelve a ocurrir, muestra un botón "Reintentar".
 
 ## Configuración
 

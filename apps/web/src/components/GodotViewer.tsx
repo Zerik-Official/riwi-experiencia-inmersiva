@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BriefcaseBusiness, Code2, Flag, Maximize2, PanelTop, X } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Code2, Flag, Maximize2, PanelTop, RotateCw, X } from 'lucide-react';
 import RiwiLogo from './RiwiLogo';
 import { OFFICIAL, UI } from '../data/riwiContent';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { buildGodotUrl, trackEvent } from '../services/api';
 import type { Locale, UtmParams } from '../types/analytics';
 
@@ -21,6 +22,25 @@ interface GodotViewerProps {
 }
 
 const FOX_IMG = '/assets/figma/riwi-fox-astronaut.png';
+
+const SAFE_AREA = {
+  paddingTop: 'env(safe-area-inset-top)',
+  paddingLeft: 'env(safe-area-inset-left)',
+  paddingRight: 'env(safe-area-inset-right)',
+} as const;
+
+type LockableOrientation = ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> };
+
+/** Asks the browser to keep the screen in landscape. It is ignored where the browser does not allow it. */
+function lockLandscape(): void {
+  const orientation = screen.orientation as LockableOrientation | undefined;
+  orientation?.lock?.('landscape')?.catch(() => undefined);
+}
+
+/** Releases the orientation requested by {@link lockLandscape}. */
+function unlockOrientation(): void {
+  screen.orientation?.unlock?.();
+}
 
 /**
  * 3D experience of the campus, shown inside the tour frame of the landing page
@@ -44,6 +64,11 @@ export default function GodotViewer({
   onClose,
 }: GodotViewerProps) {
   const [showConversion, setShowConversion] = useState(false);
+  const [guideVisible, setGuideVisible] = useState(true);
+  const [portraitAccepted, setPortraitAccepted] = useState(false);
+  const isTouch = useMediaQuery('(pointer: coarse)');
+  const isPortrait = useMediaQuery('(orientation: portrait)');
+  const isTouchRef = useRef(isTouch);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const inFullscreen = useRef(false);
@@ -55,7 +80,19 @@ export default function GodotViewer({
   useEffect(() => {
     onCollapseRef.current = onCollapse;
     showConversionRef.current = showConversion;
+    isTouchRef.current = isTouch;
   });
+
+  useEffect(() => {
+    if (!expanded) {
+      setPortraitAccepted(false);
+      return;
+    }
+    setGuideVisible(true);
+    if (!isTouch) return;
+    const timer = window.setTimeout(() => setGuideVisible(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, [expanded, isTouch]);
 
   useEffect(() => {
     if (open) setShowConversion(false);
@@ -70,6 +107,7 @@ export default function GodotViewer({
       wrapper.requestFullscreen().then(
         () => {
           inFullscreen.current = true;
+          if (isTouchRef.current) lockLandscape();
         },
         () => {
           inFullscreen.current = false;
@@ -96,6 +134,7 @@ export default function GodotViewer({
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       document.body.style.overflow = '';
+      unlockOrientation();
       if (document.fullscreenElement && inFullscreen.current) {
         inFullscreen.current = false;
         void document.exitFullscreen();
@@ -104,6 +143,8 @@ export default function GodotViewer({
   }, [open, expanded]);
 
   if (!open) return null;
+
+  const showRotation = expanded && isTouch && isPortrait && !portraitAccepted;
 
   const handleFinish = () => {
     void trackEvent({ type: 'tour_completed', at: new Date().toISOString(), utm });
@@ -129,35 +170,42 @@ export default function GodotViewer({
       aria-label="Recorrido 3D RIWI Barranquilla"
     >
       {expanded ? (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-          <div className="flex items-start justify-between gap-3 p-4 sm:p-5">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20" style={SAFE_AREA}>
+          <div className={`flex items-start justify-between gap-2 ${isTouch ? 'p-2' : 'gap-3 p-4 sm:p-5'}`}>
             <div className="flex items-center gap-3">
-              <span className="rounded-md bg-[#101521]/80 px-2.5 py-2 backdrop-blur-md">
-                <RiwiLogo variant="white" className="scale-[0.82] origin-left" />
+              <span className="rounded-md bg-[#101521]/80 px-2 py-1.5 backdrop-blur-md">
+                <RiwiLogo variant="white" className={isTouch ? 'h-5' : 'scale-[0.82] origin-left'} />
               </span>
-              <span className="hidden items-center gap-2 rounded-md bg-[#101521]/70 px-2.5 py-2 text-[10px] font-bold tracking-[1px] text-white backdrop-blur-md sm:inline-flex">
-                <span className="animate-live-dot h-1.5 w-1.5 rounded-full bg-[#6b5cff] shadow-[0_0_8px_#6b5cff]" aria-hidden="true" />
-                {t.hudLive.toUpperCase()}
-              </span>
+              {!isTouch && (
+                <span className="hidden items-center gap-2 rounded-md bg-[#101521]/70 px-2.5 py-2 text-[10px] font-bold tracking-[1px] text-white backdrop-blur-md sm:inline-flex">
+                  <span className="animate-live-dot h-1.5 w-1.5 rounded-full bg-[#6b5cff] shadow-[0_0_8px_#6b5cff]" aria-hidden="true" />
+                  {t.hudLive.toUpperCase()}
+                </span>
+              )}
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleFinish}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#6b5cff] px-4 text-[13px] font-bold text-white shadow-[0_10px_24px_rgba(107,92,255,0.45)] transition hover:bg-[#5849eb]"
+                aria-label={t.hudFinish}
+                className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#6b5cff] font-bold text-white shadow-[0_10px_24px_rgba(107,92,255,0.45)] transition hover:bg-[#5849eb] ${
+                  isTouch ? 'h-10 w-10 text-[12px]' : 'min-h-[44px] px-4 text-[13px]'
+                }`}
               >
                 <Flag className="h-4 w-4" />
-                {t.hudFinish}
+                {!isTouch && t.hudFinish}
               </button>
               <button
                 type="button"
                 onClick={onCollapse}
                 aria-label={t.hudCollapse}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-white/30 bg-[#101521]/70 px-3 text-[13px] font-bold text-white backdrop-blur-md transition hover:bg-[#101521]/90"
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-white/30 bg-[#101521]/70 font-bold text-white backdrop-blur-md transition hover:bg-[#101521]/90 ${
+                  isTouch ? 'h-10 w-10 text-[12px]' : 'min-h-[44px] px-3 text-[13px]'
+                }`}
               >
                 <PanelTop className="h-4 w-4" />
-                <span className="hidden sm:inline">{t.hudCollapse}</span>
+                {!isTouch && <span className="hidden sm:inline">{t.hudCollapse}</span>}
               </button>
             </div>
           </div>
@@ -194,7 +242,27 @@ export default function GodotViewer({
         allowFullScreen
       />
 
-      {expanded && (
+      {expanded && isTouch && guideVisible && !showRotation && (
+        <div
+          className="pointer-events-auto absolute z-20 flex max-w-[16rem] items-center gap-2 rounded-xl bg-white/95 p-2 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md"
+          style={{ top: 'calc(env(safe-area-inset-top) + 3.5rem)', left: 'max(0.5rem, env(safe-area-inset-left))' }}
+        >
+          <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#e4ecff]">
+            <img src={FOX_IMG} alt="" className="h-full w-full object-cover" />
+          </span>
+          <p className="min-w-0 text-[11px] leading-snug text-[#42464f]">{t.hudGuideTouch}</p>
+          <button
+            type="button"
+            onClick={() => setGuideVisible(false)}
+            aria-label={t.hudDismiss}
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#697077] hover:bg-[#f1f3f5]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {expanded && !isTouch && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 p-4 sm:p-5">
           <div className="flex max-w-[400px] items-center gap-3 rounded-xl bg-white/95 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
             <span className="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-lg bg-[#e4ecff]">
@@ -220,6 +288,20 @@ export default function GodotViewer({
             ))}
             <span className="mb-1 ml-1.5 text-[8px] font-bold tracking-[1px] text-white/70">{t.wasdHint}</span>
           </div>
+        </div>
+      )}
+
+      {showRotation && (
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-[#171e4a]/90 p-6 text-center text-white backdrop-blur-sm">
+          <RotateCw className="h-12 w-12 text-[#b590ff]" aria-hidden="true" />
+          <p className="max-w-xs text-base font-bold leading-snug">{t.hudRotate}</p>
+          <button
+            type="button"
+            onClick={() => setPortraitAccepted(true)}
+            className="min-h-[44px] rounded-full border border-white/40 px-5 text-sm font-bold text-white"
+          >
+            {t.hudRotateContinue}
+          </button>
         </div>
       )}
 
