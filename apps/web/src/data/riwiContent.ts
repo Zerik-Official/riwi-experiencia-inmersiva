@@ -225,6 +225,16 @@ export interface UiStrings {
   hudRotate: string;
   hudRotateContinue: string;
   hudDismiss: string;
+  hudQuality: string;
+  qualityTitle: string;
+  qualityHigh: string;
+  qualityHighHint: string;
+  qualityMedium: string;
+  qualityMediumHint: string;
+  qualityLow: string;
+  qualityLowHint: string;
+  qualityAdvice: string;
+  qualityReloadNote: string;
   conversionTitle: string;
   conversionSubtitle: string;
   conversionContinue: string;
@@ -328,6 +338,16 @@ export const UI: Record<Locale, UiStrings> = {
     hudRotate: 'Gira tu teléfono para recorrer la sede en horizontal',
     hudRotateContinue: 'Continuar en vertical',
     hudDismiss: 'Cerrar mensaje',
+    hudQuality: 'Calidad gráfica',
+    qualityTitle: 'Calidad gráfica',
+    qualityHigh: 'Alta',
+    qualityHighHint: 'Nubes y ciclo de día',
+    qualityMedium: 'Media',
+    qualityMediumHint: 'Cielo liviano y sombras',
+    qualityLow: 'Baja',
+    qualityLowHint: 'La más liviana',
+    qualityAdvice: 'Si la experiencia se cierra, se ve en negro o va lenta, baja la calidad.',
+    qualityReloadNote: 'Al cambiarla la experiencia se recarga y puedes continuar donde ibas.',
     conversionTitle: '¡Gracias por recorrer RIWI Barranquilla con nuestro Zorro Astronauta!',
     conversionSubtitle: 'Completaste el recorrido por la sede. Elige cómo quieres continuar tu historia con RIWI.',
     conversionContinue: 'Seguir explorando la sede',
@@ -429,6 +449,16 @@ export const UI: Record<Locale, UiStrings> = {
     hudRotate: 'Rotate your phone to tour the campus in landscape',
     hudRotateContinue: 'Continue in portrait',
     hudDismiss: 'Dismiss message',
+    hudQuality: 'Graphics quality',
+    qualityTitle: 'Graphics quality',
+    qualityHigh: 'High',
+    qualityHighHint: 'Clouds and day cycle',
+    qualityMedium: 'Medium',
+    qualityMediumHint: 'Light sky and shadows',
+    qualityLow: 'Low',
+    qualityLowHint: 'The lightest',
+    qualityAdvice: 'If the experience closes, turns black or runs slowly, lower the quality.',
+    qualityReloadNote: 'Changing it reloads the experience and you can continue where you were.',
     conversionTitle: 'Thanks for touring RIWI Barranquilla with our Astronaut Fox!',
     conversionSubtitle: 'You completed the campus tour. Choose how to continue your RIWI story.',
     conversionContinue: 'Keep exploring the campus',

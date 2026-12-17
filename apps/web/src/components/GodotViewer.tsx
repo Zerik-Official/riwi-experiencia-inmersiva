@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BriefcaseBusiness, Code2, Flag, Maximize2, PanelTop, RotateCw, X } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Code2, Flag, Maximize2, PanelTop, RotateCw, Settings2, X } from 'lucide-react';
+import QualitySelector from './QualitySelector';
 import RiwiLogo from './RiwiLogo';
 import { OFFICIAL, UI } from '../data/riwiContent';
+import { type GraphicsQuality, useGraphicsQuality } from '../hooks/useGraphicsQuality';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { buildGodotUrl, trackEvent } from '../services/api';
 import type { Locale, UtmParams } from '../types/analytics';
@@ -66,6 +68,8 @@ export default function GodotViewer({
   const [showConversion, setShowConversion] = useState(false);
   const [guideVisible, setGuideVisible] = useState(true);
   const [portraitAccepted, setPortraitAccepted] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { quality, setQuality, reload: reloadQuality } = useGraphicsQuality();
   const isTouch = useMediaQuery('(pointer: coarse)');
   const isPortrait = useMediaQuery('(orientation: portrait)');
   const isTouchRef = useRef(isTouch);
@@ -74,18 +78,21 @@ export default function GodotViewer({
   const inFullscreen = useRef(false);
   const onCollapseRef = useRef(onCollapse);
   const showConversionRef = useRef(showConversion);
+  const settingsOpenRef = useRef(settingsOpen);
   const t = UI[locale];
   const src = useMemo(() => buildGodotUrl(utm), [utm]);
 
   useEffect(() => {
     onCollapseRef.current = onCollapse;
     showConversionRef.current = showConversion;
+    settingsOpenRef.current = settingsOpen;
     isTouchRef.current = isTouch;
   });
 
   useEffect(() => {
     if (!expanded) {
       setPortraitAccepted(false);
+      setSettingsOpen(false);
       return;
     }
     setGuideVisible(true);
@@ -119,6 +126,7 @@ export default function GodotViewer({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (showConversionRef.current) setShowConversion(false);
+      else if (settingsOpenRef.current) setSettingsOpen(false);
       else onCollapseRef.current();
     };
     const onFullscreenChange = () => {
@@ -149,6 +157,18 @@ export default function GodotViewer({
   const handleFinish = () => {
     void trackEvent({ type: 'tour_completed', at: new Date().toISOString(), utm });
     setShowConversion(true);
+  };
+
+  const toggleSettings = () => {
+    if (!settingsOpen) reloadQuality();
+    setSettingsOpen(!settingsOpen);
+  };
+
+  const changeQuality = (next: GraphicsQuality) => {
+    setSettingsOpen(false);
+    if (next === quality) return;
+    setQuality(next);
+    iframeRef.current?.contentWindow?.location.reload();
   };
 
   const handleExit = () => {
@@ -185,6 +205,17 @@ export default function GodotViewer({
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleSettings}
+                aria-label={t.hudQuality}
+                aria-expanded={settingsOpen}
+                className={`inline-flex items-center justify-center rounded-md border border-white/30 text-white backdrop-blur-md transition hover:bg-[#101521]/90 ${
+                  settingsOpen ? 'bg-[#6b5cff]' : 'bg-[#101521]/70'
+                } ${isTouch ? 'h-10 w-10' : 'h-11 w-11'}`}
+              >
+                <Settings2 className="h-4 w-4" />
+              </button>
               <button
                 type="button"
                 onClick={handleFinish}
@@ -242,7 +273,19 @@ export default function GodotViewer({
         allowFullScreen
       />
 
-      {expanded && isTouch && guideVisible && !showRotation && (
+      {expanded && settingsOpen && (
+        <div
+          className="animate-fade-up absolute z-30 w-[min(22rem,calc(100%-1rem))] rounded-2xl border border-white/20 bg-[#101521]/90 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.4)] backdrop-blur-md"
+          style={{
+            top: isTouch ? 'calc(env(safe-area-inset-top) + 3.5rem)' : 'calc(env(safe-area-inset-top) + 5rem)',
+            right: 'max(0.5rem, env(safe-area-inset-right))',
+          }}
+        >
+          <QualitySelector value={quality} onChange={changeQuality} locale={locale} tone="dark" note={t.qualityReloadNote} />
+        </div>
+      )}
+
+      {expanded && isTouch && guideVisible && !showRotation && !settingsOpen && (
         <div
           className="pointer-events-auto absolute z-20 flex max-w-[16rem] items-center gap-2 rounded-xl bg-white/95 p-2 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md"
           style={{ top: 'calc(env(safe-area-inset-top) + 3.5rem)', left: 'max(0.5rem, env(safe-area-inset-left))' }}
