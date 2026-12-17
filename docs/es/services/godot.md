@@ -103,9 +103,9 @@ El shader del cielo lee la hora y la dirección del sol, así que Godot redibuja
 | --- | --- | --- |
 | Alto | Escritorio | Nada. |
 | Medio | Dispositivos táctiles | Sin glow, luz ambiente de un color en lugar del cielo, sin reflejos y sin lens flare. |
-| Bajo | Tras perder el contexto, o `?quality=low` | El perfil medio, más sin nubes y sin sombras del sol. |
+| Bajo | Tras perder el contexto, o `?quality=low` | El shader del cielo se reemplaza por un color plano, el sol sigue iluminando sin sombras, y no hay glow ni lens flare. |
 
-`?quality=low`, `?quality=medium` o `?quality=high` en la URL del juego fuerzan un perfil. El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL guarda `riwi_low_quality`, recarga una vez con el perfil bajo y, si vuelve a ocurrir, muestra un botón "Reintentar".
+`?quality=low`, `?quality=medium` o `?quality=high` en la URL del juego fuerzan un perfil. El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL guarda `riwi_low_quality`, recarga una vez con el perfil bajo y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
 
 ## Configuración
 
