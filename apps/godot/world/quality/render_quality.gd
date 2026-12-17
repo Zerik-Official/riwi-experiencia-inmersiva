@@ -1,25 +1,31 @@
-## Chooses how much work the renderer is given on the current device and applies it to the world.
+## Chooses how much work the renderer is given and applies it to the world.
 ##
-## The sky shader reads the time and the sun direction, so its radiance map is redrawn every frame, and the glow and
-## the lens flare add full-screen passes. Some mobile GPUs lose the WebGL context under that load, or crash while they
-## compile the sky shader. Touch devices therefore start in [constant Tier.MEDIUM]. After a context loss the page stores
-## [constant LOW_QUALITY_KEY] and the next load uses [constant Tier.LOW], which drops the sky shader altogether. The tier
-## can also be forced with the [code]quality[/code] query parameter of the page URL ([code]low[/code],
-## [code]medium[/code] or [code]high[/code]).
+## The Sky3D shader reads the time and the sun direction, so its radiance map is redrawn every frame, and some mobile
+## GPUs lose the WebGL context or crash while they draw it. The medium and low tiers therefore replace Sky3D with a
+## lighter background and stop the day cycle at the current time.
+##
+## The tier comes, in order, from the [code]quality[/code] query parameter of the page URL, from
+## [constant QUALITY_KEY] in the browser storage, which the visitor sets on the page and the page sets to
+## [code]low[/code] after a WebGL context loss, and finally from the device: touch devices on the web start in
+## [constant Tier.MEDIUM] and everything else in [constant Tier.HIGH].
 class_name RenderQuality
 extends RefCounted
 
 ## Rendering profiles, from the richest to the lightest.
 enum Tier { HIGH, MEDIUM, LOW }
 
-## Storage key that the page sets to [code]"1"[/code] after a WebGL context loss.
-const LOW_QUALITY_KEY: String = "riwi_low_quality"
+## Storage key holding the chosen tier as [code]high[/code], [code]medium[/code] or [code]low[/code].
+const QUALITY_KEY: String = "riwi_graphics_quality"
 
+const _TIER_NAMES: Dictionary[String, Tier] = {"high": Tier.HIGH, "medium": Tier.MEDIUM, "low": Tier.LOW}
 const _QUALITY_QUERY: String = "new URLSearchParams(window.location.search).get('quality') || ''"
+const _SKY_TOP_COLOR: Color = Color(0.3, 0.52, 0.85)
+const _SKY_HORIZON_COLOR: Color = Color(0.66, 0.79, 0.93)
+const _GROUND_BOTTOM_COLOR: Color = Color(0.32, 0.36, 0.42)
 const _FLAT_SKY_COLOR: Color = Color(0.62, 0.78, 0.95)
-const _FLAT_AMBIENT_COLOR: Color = Color(0.56, 0.62, 0.72)
-const _FLAT_AMBIENT_ENERGY: float = 0.9
-const _FLAT_SUN_ENERGY: float = 1.4
+const _AMBIENT_COLOR: Color = Color(0.56, 0.62, 0.72)
+const _AMBIENT_ENERGY: float = 0.9
+const _SUN_ENERGY: float = 1.4
 
 ## Profile chosen for this device.
 var tier: Tier
@@ -29,52 +35,63 @@ func _init(storage: BrowserStorage) -> void:
 	tier = _detect(storage)
 
 
-## Lightens [param world] for the chosen [member tier]. The richest tier changes nothing. The lightest tier
-## replaces [param sky] with a flat sky colour and keeps [param sun] as the only light.
+## Returns the storage name of [member tier], as accepted by [constant QUALITY_KEY].
+func tier_name() -> String:
+	return _TIER_NAMES.find_key(tier)
+
+
+## Lightens [param world] for the chosen [member tier]. The richest tier changes nothing. The other tiers replace
+## [param sky] with a lighter background, keep [param sun] as the only light and hide [param flare].
 func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) -> void:
 	if tier == Tier.HIGH:
 		return
 	flare.visible = false
 	flare.set_physics_process(false)
-	if tier == Tier.LOW:
-		_replace_sky(world, sky, sun)
-		return
-	var environment: Environment = sky.environment
-	environment.glow_enabled = false
+	var environment: Environment = _procedural_environment() if tier == Tier.MEDIUM else _flat_environment()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = _AMBIENT_COLOR
+	environment.ambient_light_energy = _AMBIENT_ENERGY
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
-	environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+	var background: WorldEnvironment = WorldEnvironment.new()
+	background.environment = environment
+	sun.reparent(world)
+	sun.light_energy = _SUN_ENERGY
+	sun.shadow_enabled = tier == Tier.MEDIUM
+	world.remove_child(sky)
+	sky.queue_free()
+	world.add_child(background)
 
 
-func _replace_sky(world: Node3D, sky: Sky3D, sun: DirectionalLight3D) -> void:
+func _procedural_environment() -> Environment:
+	var material: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	material.sky_top_color = _SKY_TOP_COLOR
+	material.sky_horizon_color = _SKY_HORIZON_COLOR
+	material.ground_horizon_color = _SKY_HORIZON_COLOR
+	material.ground_bottom_color = _GROUND_BOTTOM_COLOR
+	var procedural_sky: Sky = Sky.new()
+	procedural_sky.sky_material = material
+	procedural_sky.radiance_size = Sky.RADIANCE_SIZE_32
+	var environment: Environment = Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = procedural_sky
+	return environment
+
+
+func _flat_environment() -> Environment:
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = _FLAT_SKY_COLOR
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = _FLAT_AMBIENT_COLOR
-	environment.ambient_light_energy = _FLAT_AMBIENT_ENERGY
-	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	var flat_sky: WorldEnvironment = WorldEnvironment.new()
-	flat_sky.environment = environment
-	sun.reparent(world)
-	sun.light_energy = _FLAT_SUN_ENERGY
-	sun.shadow_enabled = false
-	world.remove_child(sky)
-	sky.queue_free()
-	world.add_child(flat_sky)
+	return environment
 
 
 func _detect(storage: BrowserStorage) -> Tier:
-	match _forced_name():
-		"high":
-			return Tier.HIGH
-		"medium":
-			return Tier.MEDIUM
-		"low":
-			return Tier.LOW
-	if storage.get_item(LOW_QUALITY_KEY) == "1":
-		return Tier.LOW
+	var forced: String = _forced_name()
+	if _TIER_NAMES.has(forced):
+		return _TIER_NAMES[forced]
+	var chosen: String = storage.get_item(QUALITY_KEY)
+	if _TIER_NAMES.has(chosen):
+		return _TIER_NAMES[chosen]
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
 		return Tier.MEDIUM
 	return Tier.HIGH
