@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BriefcaseBusiness, Code2, Flag, Maximize2, PanelTop, RotateCw, Settings2, X } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Bug, Code2, Flag, Maximize2, PanelTop, RotateCw, Settings2, X } from 'lucide-react';
 import QualitySelector from './QualitySelector';
 import RiwiLogo from './RiwiLogo';
 import { OFFICIAL, UI } from '../data/riwiContent';
@@ -24,6 +24,12 @@ interface GodotViewerProps {
 }
 
 const FOX_IMG = '/assets/figma/riwi-fox-astronaut.png';
+
+/** Shows the debug button, which toggles the developer overlay of the game. Set by the deploys of `dev`. */
+const DEBUG_TOOLS = import.meta.env.VITE_DEBUG_TOOLS === 'true';
+
+/** Message the game listens to in order to toggle its developer overlay. */
+const TOGGLE_DEBUG_MESSAGE = { type: 'riwi:toggle-debug' } as const;
 
 const SAFE_AREA = {
   paddingTop: 'env(safe-area-inset-top)',
@@ -171,6 +177,11 @@ export default function GodotViewer({
     iframeRef.current?.contentWindow?.location.reload();
   };
 
+  const toggleDebug = () => {
+    iframeRef.current?.contentWindow?.postMessage(TOGGLE_DEBUG_MESSAGE, window.location.origin);
+    iframeRef.current?.focus();
+  };
+
   const handleExit = () => {
     void trackEvent({ type: 'tour_exited', at: new Date().toISOString(), utm });
     onClose();
@@ -205,6 +216,18 @@ export default function GodotViewer({
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2">
+              {DEBUG_TOOLS && (
+                <button
+                  type="button"
+                  onClick={toggleDebug}
+                  aria-label={t.hudDebug}
+                  className={`inline-flex items-center justify-center rounded-md border border-white/30 bg-[#101521]/70 text-white backdrop-blur-md transition hover:bg-[#101521]/90 ${
+                    isTouch ? 'h-10 w-10' : 'h-11 w-11'
+                  }`}
+                >
+                  <Bug className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={toggleSettings}

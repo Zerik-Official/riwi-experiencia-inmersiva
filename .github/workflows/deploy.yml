@@ -137,6 +137,8 @@ jobs:
 
       - name: Type-check and build the web app
         working-directory: apps/web
+        env:
+          VITE_DEBUG_TOOLS: ${{ env.DEPLOY_BRANCH != 'main' }}
         run: bun run build
 
       - name: Check the build output

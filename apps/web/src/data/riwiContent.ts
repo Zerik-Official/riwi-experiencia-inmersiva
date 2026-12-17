@@ -226,6 +226,7 @@ export interface UiStrings {
   hudRotateContinue: string;
   hudDismiss: string;
   hudQuality: string;
+  hudDebug: string;
   qualityTitle: string;
   qualityHigh: string;
   qualityHighHint: string;
@@ -339,6 +340,7 @@ export const UI: Record<Locale, UiStrings> = {
     hudRotateContinue: 'Continuar en vertical',
     hudDismiss: 'Cerrar mensaje',
     hudQuality: 'Calidad gráfica',
+    hudDebug: 'Depuración',
     qualityTitle: 'Calidad gráfica',
     qualityHigh: 'Alta',
     qualityHighHint: 'Nubes y ciclo de día',
@@ -450,6 +452,7 @@ export const UI: Record<Locale, UiStrings> = {
     hudRotateContinue: 'Continue in portrait',
     hudDismiss: 'Dismiss message',
     hudQuality: 'Graphics quality',
+    hudDebug: 'Debug',
     qualityTitle: 'Graphics quality',
     qualityHigh: 'High',
     qualityHighHint: 'Clouds and day cycle',
