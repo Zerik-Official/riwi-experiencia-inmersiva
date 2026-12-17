@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
+import QualitySelector from './QualitySelector';
 import RiwiLogo from './RiwiLogo';
 import { UI } from '../data/riwiContent';
+import { useGraphicsQuality } from '../hooks/useGraphicsQuality';
 import type { Locale } from '../types/analytics';
 
 interface ConsentModalProps {
@@ -12,16 +14,20 @@ interface ConsentModalProps {
 }
 
 /**
- * Consentimiento Ley 1581 de 2012 con la estética glassmorphism del diseño:
- * tarjeta blanca, checkbox azul #6b5cff y botón pill deshabilitado sin aceptación.
+ * Consent dialog for Law 1581 of 2012, shown before entering the 3D experience.
+ * It also lets the visitor choose the graphics quality the game starts with.
+ * The enter button stays disabled until the consent checkbox is ticked.
  */
 export default function ConsentModal({ open, locale, onClose, onAccept }: ConsentModalProps) {
   const [accepted, setAccepted] = useState(false);
+  const { quality, setQuality, reload } = useGraphicsQuality();
   const t = UI[locale];
 
   useEffect(() => {
-    if (open) setAccepted(false);
-  }, [open]);
+    if (!open) return;
+    setAccepted(false);
+    reload();
+  }, [open, reload]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,6 +93,10 @@ export default function ConsentModal({ open, locale, onClose, onAccept }: Consen
             </li>
           ))}
         </ul>
+
+        <div className="mt-5">
+          <QualitySelector value={quality} onChange={setQuality} locale={locale} />
+        </div>
 
         <label className="mt-5 flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border border-[#e2e3e7] bg-[#f8f9fa] p-4 text-sm leading-relaxed text-[#1d2125]/90 transition hover:border-[#6b5cff]/60">
           <input

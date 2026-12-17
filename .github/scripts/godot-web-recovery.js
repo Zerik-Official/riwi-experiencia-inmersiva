@@ -2,10 +2,23 @@
 	var coarse = false;
 	try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
 	var low = false;
-	try { low = window.localStorage.getItem('riwi_low_quality') === '1'; } catch (e) {}
+	try { low = window.localStorage.getItem('riwi_graphics_quality') === 'low'; } catch (e) {}
 	var real = window.devicePixelRatio || 1;
 	var cap = low ? 1 : (coarse ? 1.5 : 3);
 	Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return Math.min(real, cap); } });
+
+	var lockPointer = window.HTMLCanvasElement ? HTMLCanvasElement.prototype.requestPointerLock : null;
+	if (lockPointer) {
+		HTMLCanvasElement.prototype.requestPointerLock = function () {
+			var element = this;
+			var request;
+			try { request = lockPointer.call(element, { unadjustedMovement: true }); } catch (e) { return lockPointer.call(element); }
+			if (request && typeof request.catch === 'function') {
+				return request.catch(function () { return lockPointer.call(element); });
+			}
+			return request;
+		};
+	}
 
 	function probe() {
 		var canvas = document.createElement('canvas');
@@ -61,7 +74,7 @@
 			var retried = false;
 			try { retried = window.sessionStorage.getItem('riwi_context_retry') === '1'; } catch (e) {}
 			try {
-				window.localStorage.setItem('riwi_low_quality', '1');
+				window.localStorage.setItem('riwi_graphics_quality', 'low');
 				window.sessionStorage.setItem('riwi_context_retry', '1');
 			} catch (e) {}
 			if (retried) {
