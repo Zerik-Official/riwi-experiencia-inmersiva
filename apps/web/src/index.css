@@ -289,6 +289,16 @@ html {
   background: #e1ceff url('/assets/riwi-tour-scene.svg') center / cover no-repeat;
 }
 
+.riwi-tour-stage--live {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  background: #171e4a;
+}
+
+.riwi-tour-stage--expanded {
+  isolation: auto;
+}
+
 .riwi-tour-mascot {
   position: absolute;
   bottom: 0;
@@ -356,6 +366,7 @@ html {
 
 @media (max-width: 767px) {
   .riwi-section-tour { background-size: auto 100%; }
+  .riwi-tour-stage--live { aspect-ratio: 4 / 3; }
   .riwi-tour-frame { max-width: 32rem; }
 }
 

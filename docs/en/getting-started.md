@@ -138,7 +138,7 @@ The folder `apps/web/public/godot/` holds the page that the viewer loads in its 
 ## Run the game
 
 1. Open `apps/godot` in the editor.
-2. Press **F5**, or the play button. The main scene is `res://world/prototype/prototype_world.tscn`.
+2. Press **F5**, or the play button. The main scene is `res://world/campus/campus_world.tscn`.
 
 | Input | Action |
 | --- | --- |

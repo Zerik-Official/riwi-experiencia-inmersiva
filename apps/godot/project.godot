@@ -10,11 +10,13 @@ config_version=5
 
 [application]
 
-config/name="godot"
+config/name="RIWI Tour"
 config/version="0.1.0"
-run/main_scene="res://world/prototype/prototype_world.tscn"
+run/main_scene="res://world/campus/campus_world.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.0901961, 0.117647, 0.290196, 1)
+boot_splash/image="res://ui/splash/riwi_splash.png"
 
 [autoload]
 
@@ -80,4 +82,5 @@ toggle_debug={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=2048
 textures/vram_compression/import_etc2_astc=true

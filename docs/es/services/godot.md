@@ -4,7 +4,7 @@ El tour 3D de la sede. Es un proyecto de Godot 4.7 escrito en GDScript tipado, r
 
 ## Estado
 
-El juego es un **nivel prototipo**: una plaza, un pabellón y un mirador, hechos con formas CSG, que sirve para validar el movimiento, los controles táctiles, la iluminación y el flujo de la experiencia antes de que lleguen los modelos de la sede. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
+El juego recorre **las calles alrededor de la sede de RIWI Barranquilla**: la Calle 40 y la Carrera 50 con sus fachadas y el lote en L de la sede en obra. Al lado está la **Fábrica de Cultura**, construida a partir de sus planos: el visitante puede entrar por su portón abierto, cruzar la plaza y subir por la escalera roja en espiral a todos los pisos. Ambos modelos se generan en Blender y se importan como GLB con sus mallas de colisión. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
 
 ## Estructura
 
@@ -33,12 +33,15 @@ apps/godot/
 │   ├── resume_prompt/                # Continuar o empezar de nuevo
 │   └── connection_indicator/         # Banner "Sin conexión"
 ├── world/
-│   ├── prototype/                    # prototype_world.tscn, la escena principal
-│   └── materials/
+│   ├── campus/                       # campus_world.tscn, la escena principal
+│   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
+│   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
+│   ├── quality/                      # Perfil de render más ligero para dispositivos táctiles
+│   └── effects/sun_flare/            # Destello de lente al mirar al sol
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-La escena principal, `world/prototype/prototype_world.tscn`, contiene el cielo, el nivel, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
 
 ## Visitante
 
@@ -71,6 +74,8 @@ El movimiento se ajusta en `visitor_movement_settings.tres`, un recurso `Visitor
 
 En escritorio, un clic en el juego captura el ratón para mirar. En una pantalla táctil el ratón nunca se captura y aparece la capa `TouchControls`: un joystick virtual en la mitad izquierda, un área de mirada en la mitad derecha y un botón de salto en la esquina, dimensionados a partir del lado más corto de la pantalla para adaptarse a móviles y tabletas.
 
+En la web el motor calcula el arrastre de un dedo contra la posición anterior del dedo que llegó primero en el evento del navegador, así que al mover el joystick y el dedo de la mirada a la vez la cámara saltaba hacia el joystick. Por eso `TouchLookArea` guarda la posición de su propio dedo y calcula el desplazamiento. En escritorio, la página pide el bloqueo del puntero con `unadjustedMovement`, que evita los movimientos bruscos del ratón que Chrome en Windows a veces reporta con el puntero bloqueado, y si no está soportado pide el bloqueo normal.
+
 ## Capa de experiencia
 
 `ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone el UUID del visitante, el estado de la conexión, la hora del último guardado y la sala actual, emite `progress_captured` y `connection_status_changed`, y ofrece `retry_connection()`. Exporta `capture_interval`, `restore_timeout` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
@@ -86,11 +91,25 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | Escena | Capa | Propósito |
 | --- | --- | --- |
 | `TouchControls` | 1 | Entrada táctil; visible solo en pantallas táctiles |
-| `DebugOverlay` | 100 | `F1`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, estado de la conexión y tiempo desde el último guardado |
+| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, estado de la conexión y tiempo desde el último guardado |
 | `ConnectionIndicator` | 80 | Banner que aparece mientras el backend no es alcanzable, con un botón **Reintentar** |
 | `ResumePrompt` | 90 | Mensaje de carga a pantalla completa y la elección **Continuar** / **Empezar de nuevo** |
 
 Todo el texto que ve el visitante está en español.
+
+## Calidad de render
+
+El shader de Sky3D lee la hora y la dirección del sol, así que Godot redibuja su mapa de radiancia en cada fotograma, y el glow y el lens flare añaden pasadas a pantalla completa. Algunas GPU de teléfono pierden el contexto WebGL o fallan al dibujarlo. `world/quality/render_quality.gd` aplica uno de tres perfiles al iniciar el mundo:
+
+| Perfil | Qué dibuja |
+| --- | --- |
+| Alta | Todo: Sky3D con nubes y ciclo de día, glow y lens flare. |
+| Media | Sky3D se reemplaza por el cielo procedural de Godot, un degradado con el sol. El día se detiene en la hora actual, el sol conserva sus sombras, y no hay glow, reflejos ni lens flare. |
+| Baja | Como la media, pero con un color de cielo plano y sin sombras del sol. |
+
+El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
+
+El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL pone `riwi_graphics_quality` en `low`, recarga una vez y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
 
 ## Configuración
 
@@ -111,7 +130,7 @@ Las reglas de este proyecto están en `.agents/AGENTS.md`. Las que dan forma al 
 - Documenta las APIs públicas y el comportamiento no evidente con bloques `##`, en inglés. Nunca uses cadenas `"""`.
 - Prefiere composición y señales a la herencia profunda. Agrupa los scripts por dominio y deja cada escena junto a su script.
 - Construye escenas y recursos con las herramientas MCP de Godot cuando sea posible, en lugar de editar `.tscn` y `.tres` a mano.
-- El addon Sky3D reescribe su hora del día en la escena cada vez que el editor guarda `prototype_world.tscn`. Revisa el diff de ese archivo y revierte el ruido antes de hacer commit.
+- El addon Sky3D reescribe su hora del día en la escena cada vez que el editor guarda `campus_world.tscn`. Revisa el diff de ese archivo y revierte el ruido antes de hacer commit.
 
 ## Addons
 

@@ -47,7 +47,7 @@ The game is a single Godot project organized by domain. Each scene sits next to 
 | `experience/states/` | The states of the startup flow |
 | `state_machine/` | The reusable `StateMachine` and `State` classes |
 | `ui/` | Touch controls, debug overlay, resume prompt and connection indicator |
-| `world/` | The prototype level and its materials |
+| `world/` | The main scene and the exterior streets model |
 | `addons/` | Third-party plugins: Sky3D, Virtual Joystick DX and Godot AI |
 
 Design decisions:

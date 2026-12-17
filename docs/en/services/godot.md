@@ -4,7 +4,7 @@ The 3D tour of the campus. It is a Godot 4.7 project written in typed GDScript, 
 
 ## Status
 
-The game is a **prototype level**: a plaza, a pavilion and a lookout, built with CSG shapes, used to validate movement, touch controls, lighting and the experience flow before the campus models arrive. The visitor identity, the progress saving and the resume prompt are implemented; rooms, the analytics events and the guide are not.
+The game walks **the streets around the RIWI Barranquilla campus**: Calle 40 and Carrera 50 with their facades and the L-shaped campus lot under construction. Beside it stands the **Fábrica de Cultura**, built from its architectural drawings: the visitor can go in through its open gate, cross the plaza and climb the red spiral stair to every floor. Both models are generated in Blender and imported as GLBs with their collision meshes. The visitor identity, the progress saving and the resume prompt are implemented; rooms, the analytics events and the guide are not.
 
 ## Structure
 
@@ -33,12 +33,15 @@ apps/godot/
 │   ├── resume_prompt/                # Resume or restart
 │   └── connection_indicator/         # "Sin conexión" banner
 ├── world/
-│   ├── prototype/                    # prototype_world.tscn, the main scene
-│   └── materials/
+│   ├── campus/                       # campus_world.tscn, the main scene
+│   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
+│   ├── fabrica/                      # fabrica_level.tscn and the fabrica_cultura.glb model
+│   ├── quality/                      # Lighter rendering profile for touch devices
+│   └── effects/sun_flare/            # Lens flare when looking at the sun
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-The main scene, `world/prototype/prototype_world.tscn`, contains the sky, the level, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ConnectionIndicator`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
+The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ConnectionIndicator`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
 
 ## Visitor
 
@@ -71,6 +74,8 @@ The movement is tuned in `visitor_movement_settings.tres`, a `VisitorMovementSet
 
 On desktop, a click on the game captures the mouse for looking around. On a touchscreen the mouse is never captured and the `TouchControls` layer appears: a virtual joystick on the left half, a look area on the right half and a jump button in the corner, sized from the shortest side of the screen so they adapt to phones and tablets.
 
+On the web the engine computes the drag of a finger against the previous position of whichever finger came first in the browser event, so with the joystick and the look finger moving together the camera jumped toward the joystick. `TouchLookArea` therefore tracks the position of its own finger and computes the delta itself. On desktop, the page asks for the pointer lock with `unadjustedMovement`, which avoids the sudden large mouse movements that Chrome on Windows sometimes reports under pointer lock, and falls back to a plain pointer lock where it is not supported.
+
 ## Experience layer
 
 `ExperienceSession` is the entry point of everything related to the visitor. It exposes the visitor UUID, the connection status, the time of the last save and the current room, emits `progress_captured` and `connection_status_changed`, and offers `retry_connection()`. It exports `capture_interval`, `restore_timeout` and the two change tolerances, which are the values described in [Progress sync](../progress-sync.md).
@@ -86,11 +91,25 @@ The startup flow, the data and the messages are documented in [Architecture](../
 | Scene | Layer | Purpose |
 | --- | --- | --- |
 | `TouchControls` | 1 | Touch input; visible only on touchscreens |
-| `DebugOverlay` | 100 | `F1`: FPS, position, rotation, camera pitch, room, UUID, connection status and time since the last save |
+| `DebugOverlay` | 100 | `F1`, or the bug button of the expanded experience in the `dev` deploys: FPS, position, rotation, camera pitch, room, UUID, connection status and time since the last save |
 | `ConnectionIndicator` | 80 | Banner shown while the backend is unreachable, with a **Reintentar** button |
 | `ResumePrompt` | 90 | Full-screen loading message and the **Continuar** / **Empezar de nuevo** choice |
 
 All the text shown to the visitor is in Spanish.
+
+## Render quality
+
+The Sky3D shader reads the time and the sun direction, so Godot redraws its radiance map every frame, and the glow and the lens flare add full-screen passes. Some phone GPUs lose the WebGL context or crash while they draw it. `world/quality/render_quality.gd` applies one of three profiles when the world starts:
+
+| Profile | What it draws |
+| --- | --- |
+| High | Everything: Sky3D with clouds and the day cycle, glow and lens flare. |
+| Medium | Sky3D is replaced by Godot's procedural sky, a gradient with the sun. The day stops at the current time, the sun keeps its shadows, and the glow, the reflections and the lens flare are off. |
+| Low | Like medium, but with a flat sky colour and without sun shadows. |
+
+The profile comes, in order, from `?quality=low|medium|high` in the URL of the game, from the `riwi_graphics_quality` key of `localStorage`, and from the device: touch devices start in medium and everything else in high. The page and the game share the origin, so the landing page writes that key: the consent dialog lets the visitor choose the quality before entering, and the gear button of the expanded experience changes it and reloads the game. Both advise lowering it when the experience closes, turns black or runs slowly.
+
+The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it sets `riwi_graphics_quality` to `low`, reloads once and, if it happens again, shows a notice with the name of the GPU and a "Reintentar" button. When the browser has WebGL2 disabled, which Chrome does after the GPU fails several times, it explains that the browser has to be closed and opened again.
 
 ## Configuration
 
@@ -111,7 +130,7 @@ The rules for this project are in `.agents/AGENTS.md`. The ones that shape the c
 - Document public APIs and non-obvious behavior with `##` blocks, in English. Never use `"""` strings.
 - Prefer composition and signals over deep inheritance. Group scripts by domain and keep each scene next to its script.
 - Build scenes and resources with the Godot MCP tools when possible instead of editing `.tscn` and `.tres` by hand.
-- The Sky3D addon rewrites its time of day into the scene every time the editor saves `prototype_world.tscn`. Review the diff of that file and revert the noise before committing.
+- The Sky3D addon rewrites its time of day into the scene every time the editor saves `campus_world.tscn`. Review the diff of that file and revert the noise before committing.
 
 ## Addons
 

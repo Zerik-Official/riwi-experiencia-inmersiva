@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -91,6 +91,7 @@ export default function HomePage() {
   const [locale, setLocale] = useState<Locale>('es');
   const [consentOpen, setConsentOpen] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerExpanded, setViewerExpanded] = useState(false);
   const [pendingRoom, setPendingRoom] = useState<RoomContent | null>(null);
 
   const utm = useMemo(() => getStoredUtm(), []);
@@ -99,7 +100,7 @@ export default function HomePage() {
   const learnMoreLabel = locale === 'es' ? 'Conocer más' : 'Learn more';
 
   const { activeSection, scrollToSection } = useAutoSectionScroll(SECTION_IDS, {
-    disabled: consentOpen || viewerOpen,
+    disabled: consentOpen || viewerExpanded,
   });
 
   useEffect(() => {
@@ -109,8 +110,19 @@ export default function HomePage() {
   const goToSection = scrollToSection;
 
   const openConsent = (room: RoomContent | null) => {
+    if (viewerOpen) {
+      setViewerExpanded(true);
+      return;
+    }
     setPendingRoom(room);
     setConsentOpen(true);
+  };
+
+  const collapseViewer = useCallback(() => setViewerExpanded(false), []);
+
+  const closeViewer = () => {
+    setViewerExpanded(false);
+    setViewerOpen(false);
   };
 
   const acceptConsent = () => {
@@ -128,6 +140,7 @@ export default function HomePage() {
       roomId: pendingRoom?.id,
     });
     setViewerOpen(true);
+    setViewerExpanded(true);
   };
 
   const stats = [
@@ -354,7 +367,9 @@ export default function HomePage() {
                   : 'Explore the campus from the inside, no apps to install.'}
               </p>
             </header>
+          </RevealSection>
 
+          <div className="mx-auto w-full">
             <div className="riwi-tour-frame mx-auto">
               <div className="riwi-tour-chrome flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5 sm:px-6 sm:py-3">
                 <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -375,28 +390,42 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className="riwi-tour-stage">
-                <img
-                  src={FOX_IMG}
-                  width={2048}
-                  height={2048}
-                  alt={
-                    locale === 'es'
-                      ? 'Vista previa del recorrido 3D con el Zorro Astronauta'
-                      : '3D tour preview with the Astronaut Fox'
-                  }
-                  className="riwi-tour-mascot"
-                />
+              <div className={`riwi-tour-stage${viewerOpen ? ' riwi-tour-stage--live' : ''}${viewerExpanded ? ' riwi-tour-stage--expanded' : ''}`}>
+                {!viewerOpen && (
+                  <>
+                    <img
+                      src={FOX_IMG}
+                      width={2048}
+                      height={2048}
+                      alt={
+                        locale === 'es'
+                          ? 'Vista previa del recorrido 3D con el Zorro Astronauta'
+                          : '3D tour preview with the Astronaut Fox'
+                      }
+                      className="riwi-tour-mascot"
+                    />
 
-                <button
-                  type="button"
-                  onClick={() => openConsent(null)}
-                  className="riwi-tour-button inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-full bg-[#6B5CE7] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#5B4CD6] sm:gap-4 sm:px-9 sm:text-lg"
-                >
-                  <Play aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 shrink-0 fill-current" />
-                  {t.openTour3d}
-                  <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-5 w-5 shrink-0" />
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => openConsent(null)}
+                      className="riwi-tour-button inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-full bg-[#6B5CE7] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#5B4CD6] sm:gap-4 sm:px-9 sm:text-lg"
+                    >
+                      <Play aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 shrink-0 fill-current" />
+                      {t.openTour3d}
+                      <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-5 w-5 shrink-0" />
+                    </button>
+                  </>
+                )}
+
+                <GodotViewer
+                  open={viewerOpen}
+                  expanded={viewerExpanded}
+                  locale={locale}
+                  utm={utm}
+                  onExpand={() => setViewerExpanded(true)}
+                  onCollapse={collapseViewer}
+                  onClose={closeViewer}
+                />
               </div>
 
               <div className="riwi-tour-details">
@@ -424,7 +453,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-          </RevealSection>
+          </div>
         </section>
 
         <section id="espacios" className="riwi-section-spaces" role="region" aria-labelledby="spaces-title">
@@ -709,7 +738,7 @@ export default function HomePage() {
       <RiwiAiAssistant
         activeSectionId={SECTION_IDS[activeSection] ?? 'inicio'}
         locale={locale}
-        hidden={viewerOpen}
+        hidden={viewerExpanded}
         onStartTour={() => openConsent(null)}
         onNavigate={goToSection}
       />
@@ -719,12 +748,6 @@ export default function HomePage() {
         locale={locale}
         onClose={() => setConsentOpen(false)}
         onAccept={acceptConsent}
-      />
-      <GodotViewer
-        open={viewerOpen}
-        locale={locale}
-        utm={utm}
-        onClose={() => setViewerOpen(false)}
       />
     </>
   );

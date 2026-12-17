@@ -18,7 +18,7 @@
 :   `utm_source`, `utm_medium` y `utm_campaign` en la URL de un enlace de campaña o un código QR. La web los captura y se los pasa al juego.
 
 **Sala**
-:   Una de las seis paradas del tour por la sede. El nivel prototipo todavía no tiene ninguna, así que `current_room` está vacío.
+:   Una de las seis paradas del tour por la sede. El nivel exterior todavía no tiene ninguna, así que `current_room` está vacío.
 
 ## Experiencia
 

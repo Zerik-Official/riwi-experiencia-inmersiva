@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://05pygrmbmkop"]
+
+[ext_resource type="PackedScene" uid="uid://wer4ma08dxa8" path="res://world/exterior/models/riwi_exterior.glb" id="1_model"]
+
+[node name="ExteriorLevel" type="Node3D" unique_id=199304506]
+
+[node name="RiwiExterior" parent="." unique_id=1730452291 instance=ExtResource("1_model")]

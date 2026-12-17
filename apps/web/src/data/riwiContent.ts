@@ -218,7 +218,24 @@ export interface UiStrings {
   hudLive: string;
   hudFinish: string;
   hudExit: string;
+  hudCollapse: string;
+  hudExpand: string;
   hudGuide: string;
+  hudGuideTouch: string;
+  hudRotate: string;
+  hudRotateContinue: string;
+  hudDismiss: string;
+  hudQuality: string;
+  hudDebug: string;
+  qualityTitle: string;
+  qualityHigh: string;
+  qualityHighHint: string;
+  qualityMedium: string;
+  qualityMediumHint: string;
+  qualityLow: string;
+  qualityLowHint: string;
+  qualityAdvice: string;
+  qualityReloadNote: string;
   conversionTitle: string;
   conversionSubtitle: string;
   conversionContinue: string;
@@ -315,7 +332,24 @@ export const UI: Record<Locale, UiStrings> = {
     hudLive: 'En vivo · Sede Barranquilla',
     hudFinish: 'Finalizar Recorrido',
     hudExit: 'Salir',
+    hudCollapse: 'Ver página',
+    hudExpand: 'Pantalla completa',
     hudGuide: 'Te acompañaré en este viaje. Usa WASD o arrastra para mirar.',
+    hudGuideTouch: 'Usa el joystick para moverte y arrastra para mirar.',
+    hudRotate: 'Gira tu teléfono para recorrer la sede en horizontal',
+    hudRotateContinue: 'Continuar en vertical',
+    hudDismiss: 'Cerrar mensaje',
+    hudQuality: 'Calidad gráfica',
+    hudDebug: 'Depuración',
+    qualityTitle: 'Calidad gráfica',
+    qualityHigh: 'Alta',
+    qualityHighHint: 'Nubes y ciclo de día',
+    qualityMedium: 'Media',
+    qualityMediumHint: 'Cielo liviano y sombras',
+    qualityLow: 'Baja',
+    qualityLowHint: 'La más liviana',
+    qualityAdvice: 'Si la experiencia se cierra, se ve en negro o va lenta, baja la calidad.',
+    qualityReloadNote: 'Al cambiarla la experiencia se recarga y puedes continuar donde ibas.',
     conversionTitle: '¡Gracias por recorrer RIWI Barranquilla con nuestro Zorro Astronauta!',
     conversionSubtitle: 'Completaste el recorrido por la sede. Elige cómo quieres continuar tu historia con RIWI.',
     conversionContinue: 'Seguir explorando la sede',
@@ -410,7 +444,24 @@ export const UI: Record<Locale, UiStrings> = {
     hudLive: 'Live · Barranquilla Campus',
     hudFinish: 'Finish Tour',
     hudExit: 'Exit',
+    hudCollapse: 'View page',
+    hudExpand: 'Full screen',
     hudGuide: "I'll walk with you. Use WASD or drag to look around.",
+    hudGuideTouch: 'Use the joystick to move and drag to look around.',
+    hudRotate: 'Rotate your phone to tour the campus in landscape',
+    hudRotateContinue: 'Continue in portrait',
+    hudDismiss: 'Dismiss message',
+    hudQuality: 'Graphics quality',
+    hudDebug: 'Debug',
+    qualityTitle: 'Graphics quality',
+    qualityHigh: 'High',
+    qualityHighHint: 'Clouds and day cycle',
+    qualityMedium: 'Medium',
+    qualityMediumHint: 'Light sky and shadows',
+    qualityLow: 'Low',
+    qualityLowHint: 'The lightest',
+    qualityAdvice: 'If the experience closes, turns black or runs slowly, lower the quality.',
+    qualityReloadNote: 'Changing it reloads the experience and you can continue where you were.',
     conversionTitle: 'Thanks for touring RIWI Barranquilla with our Astronaut Fox!',
     conversionSubtitle: 'You completed the campus tour. Choose how to continue your RIWI story.',
     conversionContinue: 'Keep exploring the campus',

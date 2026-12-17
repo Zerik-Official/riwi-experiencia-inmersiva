@@ -138,7 +138,7 @@ La carpeta `apps/web/public/godot/` contiene la página que el visor carga en su
 ## Ejecutar el juego
 
 1. Abre `apps/godot` en el editor.
-2. Pulsa **F5** o el botón de reproducir. La escena principal es `res://world/prototype/prototype_world.tscn`.
+2. Pulsa **F5** o el botón de reproducir. La escena principal es `res://world/campus/campus_world.tscn`.
 
 | Entrada | Acción |
 | --- | --- |
