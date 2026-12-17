@@ -74,6 +74,8 @@ El movimiento se ajusta en `visitor_movement_settings.tres`, un recurso `Visitor
 
 En escritorio, un clic en el juego captura el ratón para mirar. En una pantalla táctil el ratón nunca se captura y aparece la capa `TouchControls`: un joystick virtual en la mitad izquierda, un área de mirada en la mitad derecha y un botón de salto en la esquina, dimensionados a partir del lado más corto de la pantalla para adaptarse a móviles y tabletas.
 
+En la web el motor calcula el arrastre de un dedo contra la posición anterior del dedo que llegó primero en el evento del navegador, así que al mover el joystick y el dedo de la mirada a la vez la cámara saltaba hacia el joystick. Por eso `TouchLookArea` guarda la posición de su propio dedo y calcula el desplazamiento. En escritorio, la página pide el bloqueo del puntero con `unadjustedMovement`, que evita los movimientos bruscos del ratón que Chrome en Windows a veces reporta con el puntero bloqueado, y si no está soportado pide el bloqueo normal.
+
 ## Capa de experiencia
 
 `ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone el UUID del visitante, el estado de la conexión, la hora del último guardado y la sala actual, emite `progress_captured` y `connection_status_changed`, y ofrece `retry_connection()`. Exporta `capture_interval`, `restore_timeout` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
@@ -89,7 +91,7 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | Escena | Capa | Propósito |
 | --- | --- | --- |
 | `TouchControls` | 1 | Entrada táctil; visible solo en pantallas táctiles |
-| `DebugOverlay` | 100 | `F1`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, estado de la conexión y tiempo desde el último guardado |
+| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, estado de la conexión y tiempo desde el último guardado |
 | `ConnectionIndicator` | 80 | Banner que aparece mientras el backend no es alcanzable, con un botón **Reintentar** |
 | `ResumePrompt` | 90 | Mensaje de carga a pantalla completa y la elección **Continuar** / **Empezar de nuevo** |
 
@@ -97,15 +99,17 @@ Todo el texto que ve el visitante está en español.
 
 ## Calidad de render
 
-El shader del cielo lee la hora y la dirección del sol, así que Godot redibuja su mapa de radiancia en cada fotograma, y el glow y el lens flare añaden pasadas a pantalla completa. Es demasiado para la mayoría de teléfonos, que pierden el contexto WebGL y muestran una pantalla negra. `world/quality/render_quality.gd` elige un perfil al iniciar el mundo:
+El shader de Sky3D lee la hora y la dirección del sol, así que Godot redibuja su mapa de radiancia en cada fotograma, y el glow y el lens flare añaden pasadas a pantalla completa. Algunas GPU de teléfono pierden el contexto WebGL o fallan al dibujarlo. `world/quality/render_quality.gd` aplica uno de tres perfiles al iniciar el mundo:
 
-| Perfil | Cuándo | Qué cambia |
-| --- | --- | --- |
-| Alto | Escritorio | Nada. |
-| Medio | Dispositivos táctiles | Sin glow, luz ambiente de un color en lugar del cielo, sin reflejos y sin lens flare. |
-| Bajo | Tras perder el contexto, o `?quality=low` | El shader del cielo se reemplaza por un color plano, el sol sigue iluminando sin sombras, y no hay glow ni lens flare. |
+| Perfil | Qué dibuja |
+| --- | --- |
+| Alta | Todo: Sky3D con nubes y ciclo de día, glow y lens flare. |
+| Media | Sky3D se reemplaza por el cielo procedural de Godot, un degradado con el sol. El día se detiene en la hora actual, el sol conserva sus sombras, y no hay glow, reflejos ni lens flare. |
+| Baja | Como la media, pero con un color de cielo plano y sin sombras del sol. |
 
-`?quality=low`, `?quality=medium` o `?quality=high` en la URL del juego fuerzan un perfil. El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL guarda `riwi_low_quality`, recarga una vez con el perfil bajo y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
+El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
+
+El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL pone `riwi_graphics_quality` en `low`, recarga una vez y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
 
 ## Configuración
 
