@@ -103,9 +103,9 @@ The sky shader reads the time and the sun direction, so Godot redraws its radian
 | --- | --- | --- |
 | High | Desktop | Nothing. |
 | Medium | Touch devices | Glow off, ambient light from a colour instead of the sky, no reflections, lens flare off. |
-| Low | After a context loss, or `?quality=low` | The medium profile, plus no clouds and no sun shadows. |
+| Low | After a context loss, or `?quality=low` | The sky shader is replaced by a flat sky colour, the sun keeps lighting the scene without shadows, and the glow and the lens flare are off. |
 
-`?quality=low`, `?quality=medium` or `?quality=high` in the URL of the game forces a profile. The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it stores `riwi_low_quality`, reloads once with the low profile and, if it happens again, shows a "Reintentar" button.
+`?quality=low`, `?quality=medium` or `?quality=high` in the URL of the game forces a profile. The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it stores `riwi_low_quality`, reloads once with the low profile and, if it happens again, shows a notice with the name of the GPU and a "Reintentar" button. When the browser has WebGL2 disabled, which Chrome does after the GPU fails several times, it explains that the browser has to be closed and opened again.
 
 ## Configuration
 

@@ -13,7 +13,7 @@ extends Node3D
 
 
 func _ready() -> void:
-	RenderQuality.new(BrowserStorage.new()).apply(_sky, _sun, _sun_flare)
+	RenderQuality.new(BrowserStorage.new()).apply(self, _sky, _sun, _sun_flare)
 	_touch_controls.look_dragged.connect(_visitor.apply_touch_look)
 	_debug_overlay.bind(_visitor, _session)
 	_connection_indicator.bind(_session)
