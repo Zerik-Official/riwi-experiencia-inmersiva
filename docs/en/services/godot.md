@@ -4,7 +4,7 @@ The 3D tour of the campus. It is a Godot 4.7 project written in typed GDScript, 
 
 ## Status
 
-The game walks **the streets around the RIWI Barranquilla campus**: Calle 40 and Carrera 50 with their facades, the Fábrica de Cultura and the campus lot under construction. The model is generated in Blender and imported as a GLB with its collision mesh. The visitor identity, the progress saving and the resume prompt are implemented; rooms, the analytics events and the guide are not.
+The game walks **the streets around the RIWI Barranquilla campus**: Calle 40 and Carrera 50 with their facades and the L-shaped campus lot under construction. Beside it stands the **Fábrica de Cultura**, built from its architectural drawings: the visitor can go in through its open gate, cross the plaza and climb the red spiral stair to every floor. Both models are generated in Blender and imported as GLBs with their collision meshes. The visitor identity, the progress saving and the resume prompt are implemented; rooms, the analytics events and the guide are not.
 
 ## Structure
 
@@ -34,11 +34,13 @@ apps/godot/
 │   └── connection_indicator/         # "Sin conexión" banner
 ├── world/
 │   ├── campus/                       # campus_world.tscn, the main scene
-│   └── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
+│   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
+│   ├── fabrica/                      # fabrica_level.tscn and the fabrica_cultura.glb model
+│   └── effects/sun_flare/            # Lens flare when looking at the sun
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-The main scene, `world/campus/campus_world.tscn`, contains the sky, the level, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ConnectionIndicator`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
+The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ConnectionIndicator`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
 
 ## Visitor
 

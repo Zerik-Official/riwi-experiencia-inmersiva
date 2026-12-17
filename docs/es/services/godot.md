@@ -4,7 +4,7 @@ El tour 3D de la sede. Es un proyecto de Godot 4.7 escrito en GDScript tipado, r
 
 ## Estado
 
-El juego recorre **las calles alrededor de la sede de RIWI Barranquilla**: la Calle 40 y la Carrera 50 con sus fachadas, la Fábrica de Cultura y el lote de la sede en obra. El modelo se genera en Blender y se importa como un GLB con su malla de colisión. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
+El juego recorre **las calles alrededor de la sede de RIWI Barranquilla**: la Calle 40 y la Carrera 50 con sus fachadas y el lote en L de la sede en obra. Al lado está la **Fábrica de Cultura**, construida a partir de sus planos: el visitante puede entrar por su portón abierto, cruzar la plaza y subir por la escalera roja en espiral a todos los pisos. Ambos modelos se generan en Blender y se importan como GLB con sus mallas de colisión. La identidad del visitante, el guardado del progreso y el aviso de reanudar están implementados; las salas, los eventos de analítica y la guía no.
 
 ## Estructura
 
@@ -34,11 +34,13 @@ apps/godot/
 │   └── connection_indicator/         # Banner "Sin conexión"
 ├── world/
 │   ├── campus/                       # campus_world.tscn, la escena principal
-│   └── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
+│   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
+│   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
+│   └── effects/sun_flare/            # Destello de lente al mirar al sol
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, el nivel, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
 
 ## Visitante
 
